@@ -872,13 +872,16 @@ void main() {
         if (hash1(n) < 0.42 - 0.25 * yf) {
             vec2 sp = vec2(8.0) + vec2(hash1(n + 1.0), hash1(n + 2.0)) * (cs - 16.0);
             float r = 0.9 + 1.4 * hash1(n + 3.0);
-            float tw = 0.45 + 0.55 * (0.5 + 0.5 * sin(t * (1.2 + 2.2 * hash1(n + 4.0)) + hash1(n + 5.0) * 6.283));
+            /* the twinkle: each star its own speed and phase, from nearly out to full; one in four blinks hard */
+            float s = 0.5 + 0.5 * sin(t * (1.5 + 3.0 * hash1(n + 4.0)) + hash1(n + 5.0) * 6.283);
+            float tw = hash1(n + 7.0) < 0.25 ? 0.03 + 0.97 * s * s * s : 0.15 + 0.85 * s;
+            r *= 0.75 + 0.35 * s;   /* and a little bigger as it brightens */
             float d = length(f - sp);
             float core = clamp(r - d + 0.5, 0.0, 1.0);
             float halo = exp(-d * d / (r * r * 6.0)) * 0.35;
             vec2 q = abs(f - sp);
             float ray = hash1(n + 6.0) > 0.7 ? exp(-q.y * 1.6) * exp(-q.x / (r * 3.5)) + exp(-q.x * 1.6) * exp(-q.y / (r * 3.5)) : 0.0;
-            col = mix(col, u_star, clamp((core + halo + ray * 0.6) * tw, 0.0, 1.0) * u_mood.x);
+            col = mix(col, u_star, clamp(core + halo + ray * 0.6, 0.0, 1.0) * tw * u_mood.x);
         }
         /* the big gold stars: only in the top band (clear of the readings), none by the moon */
         vec2 bs = vec2(200.0, 150.0);
@@ -904,6 +907,28 @@ void main() {
             float cres = max(dm, -dc);
             col += u_moonc * exp(-max(dm, 0.0) / (u_moon.z * 0.6)) * 0.18 * u_mood.x;
             col = mix(col, u_moonc, clamp(0.5 - cres, 0.0, 1.0) * u_mood.x);
+        }
+    }
+    /* falling stars: three slots, each now and then (about one in two of its turns) a streak across the
+     * upper sky, down and to one side, its head bright and its tail fading, gone within a second */
+    if (u_mood.x > 0.0) {
+        for (int i = 0; i < 3; i++) {
+            float fi = float(i), P = 5.0 + 2.3 * fi;
+            float tt = t + fi * 3.1, k = floor(tt / P), f = fract(tt / P) * P;   /* seconds into this turn */
+            float sd = k * 17.3 + fi * 101.0;
+            if (hash1(sd) > 0.55 || f > 0.9) continue;
+            float g = f / 0.9;                                                   /* 0..1 along its fall */
+            float side = hash1(sd + 1.0) < 0.5 ? -1.0 : 1.0;
+            vec2 dir = normalize(vec2(side * (0.75 + 0.5 * hash1(sd + 2.0)), 0.45 + 0.25 * hash1(sd + 3.0)));
+            vec2 start = vec2(200.0 + 1520.0 * hash1(sd + 4.0), 30.0 + 140.0 * hash1(sd + 5.0));
+            vec2 head = start + dir * (520.0 * g);
+            vec2 d = p - head;
+            float along = -dot(d, dir), across = abs(d.x * dir.y - d.y * dir.x);
+            float len = 150.0 * min(1.0, g * 3.0);
+            float fade = sin(3.14159 * g);                                       /* in, then out */
+            float tail = step(0.0, along) * clamp(1.0 - along / max(len, 1.0), 0.0, 1.0) * clamp(2.4 - across * (0.8 + along / 150.0), 0.0, 1.0);   /* thicker at the head */
+            float glow = exp(-dot(d, d) / 30.0);
+            col = mix(col, u_star, clamp(tail * 0.9 + glow, 0.0, 1.0) * fade * u_mood.x);
         }
     }
     /* overcast: soft cloud banks drifting slowly, thicker at the top */

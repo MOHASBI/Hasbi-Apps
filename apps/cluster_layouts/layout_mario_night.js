@@ -41,6 +41,10 @@ const LATITUDE = 51.5;
 /* the weather (rain, and overcast when the light sensor says dark by day): off, the sky follows the time of
  * day only (sunrise, day, sunset, night) */
 const WEATHER = false;
+/* the green pipes round the speed and the green ground strips along the bottom: off for now (set to true to
+ * bring them back) */
+const PIPES = false;
+const GROUND = false;
 /* the sky's colours, top and bottom: the night's come from the look (BASE / PALETTES) */
 const SKY = {
     day: ['#2a64d8', '#8cc0ff'], dawn: ['#33397f', '#ffa060'], dusk: ['#331a66', '#ff6a4a'],
@@ -217,7 +221,8 @@ module.exports = {
             const bot = C.MAP.y + C.MAP.h;
             return C.aroundMap().map((r, i) => night('bg' + i, r.x, r.y, r.w, r.h)).concat(
                 [
-                    C.flat('bgGround', 0, 600, 1920, 52, ground),
+                    // C.flat('bgGround', 0, 600, 1920, 52, ground),   (GROUND)
+                    ...(GROUND ? [C.flat('bgGround', 0, 600, 1920, 52, ground)] : []),
                     C.text('speedDigits', 30, 210, 370, 150, (d) => C.speedText(o, d), speedC),
                     C.text('speedUnit', 30, 362, 370, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
                     star(o, 1370, bot + 6, 44),
@@ -258,11 +263,13 @@ module.exports = {
 
         // full screen: the night sky and clouds, the pipes round the huge speed, the ground below
         return [night('bg', 0, 0, 1920, 720),
-            C.flat('bgGroundL', 0, 600, 560, 52, ground), C.flat('bgGroundR', 1360, 600, 560, 52, ground)].concat(
+            // C.flat('bgGroundL', 0, 600, 560, 52, ground), C.flat('bgGroundR', 1360, 600, 560, 52, ground),   (GROUND)
+            ...(GROUND ? [C.flat('bgGroundL', 0, 600, 560, 52, ground), C.flat('bgGroundR', 1360, 600, 560, 52, ground)] : [])].concat(
             cloud(1, 420, 150, 200),
             cloud(2, 1520, 150, 220),
-            pipe('L', 576, 430, 96, 222),
-            pipe('R', 1248, 430, 96, 222),
+            // pipe('L', 576, 430, 96, 222), pipe('R', 1248, 430, 96, 222),   (PIPES)
+            PIPES ? pipe('L', 576, 430, 96, 222) : [],
+            PIPES ? pipe('R', 1248, 430, 96, 222) : [],
             [
                 shiftLights(o, 560, 196, 800, 36, 12),
                 rpmBar(o, 520, 240, 880, 30),

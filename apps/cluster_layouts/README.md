@@ -129,8 +129,8 @@ A Mario-inspired cluster under a sky that follows the time of day and the weathe
 cluster itself (`NIGHT_FS`, on its own clock: the head unit sends only a few numbers and colours, when they
 change, a few times an hour):
 
-- **Night:** a deep blue sky full of small twinkling stars, big gold power-up stars pulsing along the top and
-  a crescent moon.
+- **Night:** a deep blue sky full of small twinkling stars (one in four blinking hard), falling stars
+  streaking across the top now and then, big gold power-up stars pulsing along the top and a crescent moon.
 - **Dawn and dusk:** orange and pink skies, the stars fading, the sun low behind the cloud on the right.
 - **Day:** a bright blue sky, the sun higher, white clouds.
 - **Weather (switched off for now):** overcast when the car's light sensor says dark by day, and rain
@@ -145,7 +145,8 @@ design) is frozen on some cars.
 
 Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
 `layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
-red-purple dusk, efficient to a teal night. Green pipes frame a huge speed, with the gold coin fuel bar, a gold
+red-purple dusk, efficient to a teal night. (The green pipes round the speed and the green ground strips are off for now: `PIPES`, `GROUND` in
+`layout_mario_night.js`.) A huge speed, with the gold coin fuel bar, a gold
 star that lights up at the red line and the gear in a gold block. An original design: no Nintendo art,
 sprites or character images, only shapes and text drawn by the cluster's shaders.
 
