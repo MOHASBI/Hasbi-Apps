@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -282,21 +282,21 @@
     },
     {
       "key": "clusterSlot",
-      "label": "Advanced: cluster slot (0x202 hides the KOMBI's gear box)",
+      "label": "Advanced: cluster slot (leave on 0x203)",
       "type": "choice",
-      "default": "0x202",
+      "default": "0x203",
       "options": [
         [
-          "0x202",
-          "0x202 (default: no gear box; cluster renderer 0.3.108+)"
-        ],
-        [
           "0x203",
-          "0x203 (the original slot: the KOMBI's empty gear box shows)"
+          "0x203 (normal)"
         ],
         [
           "0x201",
-          "0x201 (test only; cluster renderer 0.3.108+)"
+          "0x201 (test only: the layout does not show on some cars)"
+        ],
+        [
+          "0x202",
+          "0x202 (test only: the layout does not show on some cars)"
         ]
       ]
     },
