@@ -51,6 +51,8 @@ const M_MOVES = {
     retro: { info: { coolantDial: { dx: -32 } } },
     // the huge speed in the middle moved below the boxes (its unit with it)
     mario_loud: { info: { speedDigits: { y: 430, h: 190 }, speedUnit: { y: 622, h: 26 } } },
+    // the gear over the speed moved left of the boxes
+    mario_night: { info: { gear: { x: 420, w: 340 } } },
 };
 function mMoves(L, o, list) {
     const m = (M_MOVES[L.id] || {})[o.centre || 'info'];
