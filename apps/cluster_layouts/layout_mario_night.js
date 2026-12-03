@@ -148,8 +148,29 @@ function star(o, x, y, size) {
     return { key: 'star', kind: 'star', x, y, w: size, h: size,
         colors: (t, d) => ({ color: [C.isNum(d.rpm) && d.rpm >= (o.redline || 7000) - 300 ? t.starHot : t.starDim, 1] }) };
 }
-/** The gear in its gold block, with a ? in the corner. */
-function gearBlock(x, y, w, h) {
+/**
+ * The gear display: one dark rounded screen wrapped round the KOMBI's own black box (layout_common.GEARBOX_HOLE,
+ * about x 1490-1652, y 271-442, drawn by the cluster above everything an app draws, so it can't be covered or
+ * filled), in the bracket's own near-black, so the box reads as part of the display instead of a hole beside it.
+ * The gear sits in the screen right of the box: a big white letter with a soft glow (red in reverse), GEAR
+ * under it and a thin gold line. (The old gold block: gearBlockOld, kept for now.)
+ */
+const SCREEN = { x: 1452, y: 268, w: 448, h: 200 };
+const screenColours = (t) => ({ top: '#1c1c26', bottom: '#101016', border: '#34333f' });
+const gearWhite = (t, d) => (C.gearText(d) === 'R' ? { color: [t.red, 1], glow: [t.red, 0.5] } : { color: ['#ffffff', 1], glow: [t.gold, 0.28] });
+function gearBlock(o) {
+    // with the map: from the map's right edge (the map runs under the box's left end)
+    const left = o && o.centre === 'map' ? C.MAP.x + C.MAP.w : SCREEN.x;
+    const S = Object.assign({}, SCREEN, { x: left, w: SCREEN.x + SCREEN.w - left }), gx = 1668, gw = S.x + S.w - gx - 10;
+    return [
+        { key: 'bgGearScreen', kind: 'panel', x: S.x, y: S.y, w: S.w, h: S.h, params: { u_box: [20, 1.5, 0.12, 1] }, colors: screenColours },
+        C.text('gear', gx, S.y + 18, gw, 132, C.gearText, gearWhite),
+        { key: 'gearLine', kind: 'flat', z: 10, x: gx + Math.round(gw * 0.3), y: S.y + 156, w: Math.round(gw * 0.4), h: 2, colors: (t) => ({ color: [t.gold, 0.8] }) },
+        C.text('gearLbl', gx, S.y + 164, gw, 22, 'GEAR', lbl, { tracking: 0.25 }),
+    ];
+}
+/** The old gold gear block, with a ? in the corner. */
+function gearBlockOld(x, y, w, h) {
     return [
         { key: 'gearCard', kind: 'panel', x, y, w, h, params: { u_box: [14, 2, 0.4, 1] }, colors: gearCardColours },
         C.text('gear', x, y + 12, w, h - 60, C.gearText, gearC),
@@ -227,7 +248,7 @@ module.exports = {
                     C.text('speedUnit', 30, 362, 370, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
                     star(o, 1370, bot + 6, 44),
                 ],
-                gearBlock(1670, 280, 220, 180),
+                gearBlock(o),
                 [rpmBar(o, 560, bot + 10, 800, 28)],
                 fuelBlock(o, 1670, 480, 220),
                 tempTile('oil', 'OIL', 30, 420, 180, (d) => C.tempText(o, d.oil)),
@@ -253,7 +274,7 @@ module.exports = {
                     C.text('outside', 260, 560, 180, 30, (d) => C.outsideText(o, d.outside), groundTxt, { align: 0 }),
                     C.text('mode', 60, 610, 300, 26, C.modeText, groundTxt, { align: 0, tracking: 0.2 }),
                 ],
-                gearBlock(1670, 280, 220, 180),
+                gearBlock(o),
                 fuelBlock(o, 1120, 200, 260),
                 tempTile('oil', 'OIL', 1120, 470, 130, (d) => C.tempText(o, d.oil)),
                 tempTile('coolant', 'COOLANT', 1260, 470, 130, (d) => C.tempText(o, d.coolant)),
@@ -281,7 +302,7 @@ module.exports = {
                 C.text('outside', 180, 612, 150, 28, (d) => C.outsideText(o, d.outside), groundTxt, { align: 0 }),
                 C.text('mode', 1560, 612, 330, 28, C.modeText, groundTxt, { align: 1, tracking: 0.2 }),
             ],
-            gearBlock(1670, 280, 220, 180),
+            gearBlock(o),
             fuelBlock(o, 40, 280, 280),
             tempTile('oil', 'OIL', 40, 430, 200, (d) => C.tempText(o, d.oil)),
             tempTile('coolant', 'COOLANT', 40, 520, 200, (d) => C.tempText(o, d.coolant)),
