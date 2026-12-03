@@ -948,18 +948,18 @@ void main() {
         }
     }
     /* falling stars: three slots, each now and then (about one in two of its turns) a streak across the
-     * upper sky, down and to one side, its head bright and its tail fading, gone within a second */
+     * upper sky, down and to one side, its head bright and its tail fading, gone within a second and a half */
     if (u_mood.x > 0.0) {
         for (int i = 0; i < 3; i++) {
             float fi = float(i), P = 5.0 + 2.3 * fi;
             float tt = t + fi * 3.1, k = floor(tt / P), f = fract(tt / P) * P;   /* seconds into this turn */
             float sd = k * 17.3 + fi * 101.0;
-            if (hash1(sd) > 0.55 || f > 0.9) continue;
-            float g = f / 0.9;                                                   /* 0..1 along its fall */
+            if (hash1(sd) > 0.55 || f > 1.4) continue;
+            float g = f / 1.4;                                                   /* 0..1 along its fall */
             float side = hash1(sd + 1.0) < 0.5 ? -1.0 : 1.0;
             vec2 dir = normalize(vec2(side * (0.75 + 0.5 * hash1(sd + 2.0)), 0.45 + 0.25 * hash1(sd + 3.0)));
             vec2 start = vec2(200.0 + 1520.0 * hash1(sd + 4.0), 30.0 + 140.0 * hash1(sd + 5.0));
-            vec2 head = start + dir * (520.0 * g);
+            vec2 head = start + dir * (480.0 * g);
             vec2 d = p - head;
             float along = -dot(d, dir), across = abs(d.x * dir.y - d.y * dir.x);
             float len = 150.0 * min(1.0, g * 3.0);
@@ -984,4 +984,108 @@ void main() {
     gl_FragColor = vec4(col, 1.0);
 }`;
 
-module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS, NIGHT_FS, STAR_FS, CLOUD_FS };
+/**
+ * The star buddy (Mario Night): an original round-pointed star character, sat behind the right edge of the
+ * KOMBI's dark gear box so the box hides part of it and it peeks out from behind. Its face follows the drive
+ * mode, and it bobs, blinks and breathes on the renderer's clock. See-through outside it.
+ *   u_face   0 happy (comfort), 1 fired up (sport: brows down, smirk, a flickering aura), 2 sleepy (eco: eyes
+ *            closed, a slow bob, a drifting z), 3 startled (reverse: round eyes, an O mouth, a shiver)
+ *   u_body, u_shade (its lit and shaded sides), u_line (outline, eyes, mouth), u_cheek, u_aura
+ */
+const BUDDY_FS = `#version 100
+${HIGHP}${COMMON}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform float u_face;
+uniform vec3 u_body;
+uniform vec3 u_shade;
+uniform vec3 u_line;
+uniform vec3 u_cheek;
+uniform vec3 u_aura;
+varying vec2 v_uv;
+float star5(vec2 p, float r, float rf) {
+    vec2 k1 = vec2(0.809016994, -0.587785252), k2 = vec2(-k1.x, k1.y);
+    p.x = abs(p.x);
+    p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+    p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+    p.x = abs(p.x);
+    p.y -= r;
+    vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0.0, 1.0);
+    float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+    return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+}
+float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
+float ink(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+void main() {
+    float t = u_time;
+    float happy = step(u_face, 0.5), fired = step(0.5, u_face) * step(u_face, 1.5);
+    float sleepy = step(1.5, u_face) * step(u_face, 2.5), startled = step(2.5, u_face);
+    float r = min(u_size.x, u_size.y) * 0.34;
+    /* y up, from the middle; bob, lean and breathe by mood */
+    float bob = happy * 5.0 * sin(t * 2.2) + fired * 2.5 * sin(t * 9.0) + sleepy * 6.0 * sin(t * 0.9) + startled * 2.0 * sin(t * 31.0);
+    float lean = 0.12 + happy * 0.06 * sin(t * 1.1) + sleepy * (0.10 + 0.04 * sin(t * 0.9)) - fired * 0.05;
+    float breathe = 1.0 + 0.025 * sin(t * (sleepy > 0.5 ? 0.9 : 2.0));
+    vec2 p0 = (v_uv * u_size - u_size * 0.5) * vec2(1.0, -1.0) - vec2(0.0, bob);
+    float cs = cos(lean), sn = sin(lean);
+    vec2 p = vec2(cs * p0.x + sn * p0.y, -sn * p0.x + cs * p0.y) / breathe;
+    float d = star5(p, r * 0.9, 0.55) - r * 0.10;
+    vec4 acc = vec4(0.0);
+    /* an aura round it: fired up, a flickering flame; otherwise a faint glow */
+    float flick = 0.6 + 0.4 * sin(t * 14.0 + atan(p.y, p.x) * 5.0) * sin(t * 9.0 + atan(p.y, p.x) * 3.0);
+    float aura = exp(-max(d, 0.0) / (r * (0.10 + 0.08 * fired * flick))) * (0.25 + 0.6 * fired * flick);
+    acc = over(acc, u_aura, aura * step(0.0, d));
+    /* the body: shaded underneath and to the right, a soft highlight top left, a dark outline */
+    vec3 col = mix(u_shade, u_body, smoothstep(-r * 0.9, r * 0.5, p.y - p.x * 0.35));
+    vec2 hl = p - vec2(-0.32 * r, 0.38 * r);
+    col = mix(col, vec3(1.0), 0.45 * exp(-dot(hl, hl) / (0.035 * r * r)));
+    float lw = r * 0.055;
+    col = mix(col, u_line, clamp(d + lw + 0.5, 0.0, 1.0));
+    acc = over(acc, col, ink(d));
+    float inside = ink(d + lw);
+    /* the face, a little to the right (the side out from behind the box), looking left */
+    vec2 fc = vec2(0.25 * r, 0.02 * r);
+    vec2 q = p - fc;
+    float side = q.x < 0.0 ? -1.0 : 1.0;
+    vec2 e = vec2(side * 0.17 * r - 0.03 * r, 0.10 * r);        /* this side's eye */
+    vec2 qe = q - e;
+    /* cheeks: happy and sleepy */
+    vec2 qc = (q - vec2(side * 0.33 * r, -0.10 * r)) / vec2(0.10 * r, 0.055 * r);
+    acc = over(acc, u_cheek, clamp((1.0 - length(qc)) * 6.0, 0.0, 1.0) * 0.55 * (happy + sleepy) * inside);
+    /* eyes */
+    float blink = happy * step(fract(t / 3.7), 0.035) + fired * step(fract(t / 5.3), 0.03);
+    vec2 er = vec2(0.075 * r, 0.15 * r * mix(1.0, 0.12, blink)) * (1.0 + 0.3 * startled);
+    float eye = clamp((1.0 - length(qe / er)) * er.x * 0.9, 0.0, 1.0) * (1.0 - sleepy);
+    /* fired up: a brow slanting down to the middle cuts the top of each eye */
+    vec2 b0 = e + vec2(side * 0.11 * r, 0.20 * r), b1 = e + vec2(-side * 0.10 * r, 0.06 * r);
+    float browY = b0.y + (q.x - b0.x) * (b1.y - b0.y) / (b1.x - b0.x);    /* the brow line's height here */
+    float under = clamp(browY - 0.03 * r - q.y + 0.5, 0.0, 1.0);
+    eye *= mix(1.0, under, fired);
+    acc = over(acc, u_line, eye * inside);
+    acc = over(acc, u_line, ink(seg(q, b0, b1) - 0.035 * r) * fired * inside);
+    /* startled: raised brows */
+    acc = over(acc, u_line, ink(seg(q, e + vec2(-0.08 * r, 0.27 * r), e + vec2(0.08 * r, 0.30 * r)) - 0.02 * r) * startled * inside);
+    /* a shine in each open eye */
+    vec2 sh = qe - vec2(-0.025 * r, 0.06 * r) * (1.0 + 0.3 * startled);
+    acc = over(acc, vec3(1.0), ink(length(sh) - 0.032 * r * (1.0 + 0.4 * startled)) * eye);
+    /* sleepy: closed eyes, arcs smiling down */
+    float arc = abs(length(qe - vec2(0.0, 0.07 * r)) - 0.09 * r) - 0.022 * r;
+    acc = over(acc, u_line, ink(arc) * step(qe.y, 0.05 * r) * sleepy * inside);
+    /* mouths */
+    vec2 m = q - vec2(-0.03 * r, -0.20 * r);
+    float open = max(length(m - vec2(0.0, 0.06 * r)) - 0.13 * r, m.y - 0.03 * r);                 /* happy: open smile */
+    acc = over(acc, u_line, ink(open) * happy * inside);
+    vec2 tg = m - vec2(0.0, -0.05 * r);
+    acc = over(acc, u_cheek * 0.8, ink(length(tg / vec2(1.0, 0.6)) - 0.055 * r) * ink(open + 0.012 * r) * happy * inside);
+    acc = over(acc, u_line, ink(seg(m, vec2(-0.11 * r, 0.02 * r), vec2(0.09 * r, -0.03 * r)) - 0.03 * r) * fired * inside);   /* a smirk */
+    float calm = abs(length(m - vec2(0.0, 0.08 * r)) - 0.10 * r) - 0.018 * r;                    /* sleepy: a small smile */
+    acc = over(acc, u_line, ink(calm) * step(m.y, 0.0) * step(abs(m.x), 0.08 * r) * sleepy * inside);
+    acc = over(acc, u_line, ink(length(m / vec2(0.8, 1.1)) - 0.06 * r) * startled * inside);      /* O */
+    /* sleepy: a z drifting up and fading, top right */
+    float zf = fract(t / 2.6);
+    vec2 z = (p0 - vec2(0.80 * r, 0.62 * r + zf * 0.35 * r)) / (0.13 * r * (0.7 + 0.5 * zf));
+    float zd = min(min(seg(z, vec2(-0.5, 0.5), vec2(0.5, 0.5)), seg(z, vec2(0.5, 0.5), vec2(-0.5, -0.5))), seg(z, vec2(-0.5, -0.5), vec2(0.5, -0.5)));
+    acc = over(acc, u_body, clamp((0.16 - zd) * 0.13 * r, 0.0, 1.0) * sleepy * sin(3.14159 * zf));
+    gl_FragColor = acc;
+}`;
+
+module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS, NIGHT_FS, STAR_FS, CLOUD_FS, BUDDY_FS };

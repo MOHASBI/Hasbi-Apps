@@ -30,7 +30,7 @@ design) is frozen on some cars.
 Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
 `layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
 red-purple dusk, efficient to a teal night. On it: the gear as text over a huge speed, the shift lights and rev bar with a gold star that lights up
-at the red line, the fuel with its gold coin bar, and the drive mode at the top centre. (The green pipes and
+at the red line, the fuel with its gold coin bar, and the drive mode at the top centre. A star buddy peeks out from behind the KOMBI's dark gear box (the box hides its left side): happy in comfort, fired up with a flickering aura in sport, asleep in eco, startled in reverse. (The green pipes and
 ground strips are off: `PIPES`, `GROUND` in `layout_mario_night.js`.) An original design: no Nintendo art,
 sprites or character images, only shapes and text drawn by the cluster's shaders.
 

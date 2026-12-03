@@ -165,6 +165,27 @@ function gearBlockOld(x, y, w, h) {
     ];
 }
 /**
+ * The star buddy (shaders.js BUDDY_FS): an original star character just behind the right edge of the KOMBI's
+ * gear box (the box, drawn above us, hides its left side, so it peeks out from behind it). Its face follows
+ * the drive mode: happy in comfort, fired up in sport, sleepy in eco, startled in reverse.
+ */
+const buddyFace = (d) => {
+    if (C.gearText(d) === 'R') return 3;
+    const m = String(C.modeText(d, { mode: '' }) || '').toUpperCase();
+    if (/SPORT|XTRABOOST|MANUAL/.test(m)) return 1;
+    if (/ECO/.test(m)) return 2;
+    return 0;
+};
+const BUDDY_COL = [
+    { body: '#ffd23f', shade: '#e08a00', aura: '#ffe27a' },     // happy
+    { body: '#ffb02e', shade: '#e0431a', aura: '#ff5a1f' },     // fired up
+    { body: '#d9f272', shade: '#6fae2a', aura: '#c8f07a' },     // sleepy
+    { body: '#ffd23f', shade: '#e08a00', aura: '#ffe27a' },     // startled
+];
+const buddy = () => ({ key: 'buddy', kind: 'buddy', x: 1568, y: 234, w: 200, h: 244, behindBox: true,
+    colors: (t, d) => { const c = BUDDY_COL[buddyFace(d)]; return { body: c.body, shade: c.shade, aura: c.aura, line: '#2a1a05', cheek: '#ff7aa8' }; },
+    dyn: (d) => ({ u_face: [buddyFace(d)] }) });
+/**
  * The sky over a rectangle of the panel. Every piece of one sky shares the panel's coordinates (u_origin), so
  * the stars, the sun and the moon line up across them.
  */
@@ -218,6 +239,7 @@ module.exports = {
     sky,
     weather: WEATHER,
     gearText: C.gearText,
+    buddyFace,
 
     pieces(o) {
         const centre = o.centre || 'info';
@@ -234,6 +256,7 @@ module.exports = {
                     C.text('speedDigits', 30, 282, 370, 130, (d) => C.speedText(o, d), speedC),
                     C.text('speedUnit', 30, 414, 370, 24, C.speedUnit(o), lbl, { tracking: 0.1 }),
                     star(o, 1370, bot + 6, 44),
+                    buddy(),
                 ],
                 [rpmBar(o, 560, bot + 10, 800, 28)],
                 fuelBlock(o, 1670, 480, 220),
@@ -249,6 +272,7 @@ module.exports = {
                     shiftLights(o, 130, 160, 390, 36, 10),
                     rpmBar(o, 60, 200, 460, 28),
                     star(o, 520, 196, 40),
+                    buddy(),
                     gearOverSpeed(60, 236, 460, 90),
                     C.text('speedDigits', 60, 330, 460, 170, (d) => C.speedText(o, d), speedC),
                     C.text('speedUnit', 60, 502, 460, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
@@ -271,6 +295,7 @@ module.exports = {
                 shiftLights(o, 560, 196, 800, 36, 12),
                 rpmBar(o, 520, 240, 880, 30),
                 star(o, 1430, 196, 56),
+                buddy(),
                 C.text('marioTitle', 40, 205, 300, 36, 'MARIO', titleGold, { align: 0, tracking: 0.25 }),
                 gearOverSpeed(680, 296, 560, 124),
                 C.text('speedDigits', 680, 430, 560, 190, (d) => C.speedText(o, d), speedC),

@@ -34,7 +34,7 @@ function clashes(p, o) {
         ? (() => { const nx = Math.max(b.x, Math.min(cx, b.x + b.w)), ny = Math.max(b.y, Math.min(cy, b.y + b.h)); return (nx - cx) ** 2 + (ny - cy) ** 2 < (r - 6) ** 2; })()
         : p.x < b.x + b.w && p.x + p.w > b.x && p.y < b.y + b.h && p.y + p.h > b.y);
     if (hit(C.NOTCH)) out.push('under the cowl');
-    if (hit(C.GEARBOX_HOLE)) out.push('in the gear box');
+    if (hit(C.GEARBOX_HOLE) && !p.behindBox) out.push('in the gear box');   // behindBox: meant to be partly hidden by it (Mario Night's star buddy)
     if (hit(C.EDRIVE_HOLE)) out.push('under the eDrive box');
     if (C.mCar(o) && C.M_HOLES.some(hit)) out.push('in an M box');
     if (hit(C.TELLTALES)) out.push('over the warning lights');

@@ -93,9 +93,9 @@ mgu.run({
             theme: () => themeNow(),
             enabled: showing,
             sweep: () => settings.get('sweep') !== 'off',
-            // Settings > Animation clock: steady (the renderer updates u_time 20 times a second) unless set to the
+            // Settings > Animation clock: steady (the renderer updates u_time 30 times a second, its own frame rate) unless set to the
             // renderer's looping clock, which does not play on every car (stars, flag and shift lights frozen)
-            timeFps: () => (settings.get('animClock') === 'loop' ? 0 : 20),
+            timeFps: () => (settings.get('animClock') === 'loop' ? 0 : 30),   // the renderer's own tick (fps 30): 20 a second stepped unevenly
             target: SLOTS[settings.get('clusterSlot')] || 'panel',
             onFresh: D.onFresh,
         });
