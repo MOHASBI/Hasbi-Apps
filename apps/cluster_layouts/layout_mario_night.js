@@ -255,7 +255,6 @@ module.exports = {
                     C.text('mode', 60, 610, 300, 26, C.modeText, groundTxt, { align: 0, tracking: 0.2 }),
                 ],
                 fuelBlock(o, 1120, 200, 260),
-                boostTile(o, 1120, 560, 260),
             );
         }
 
@@ -276,10 +275,10 @@ module.exports = {
                 gearOverSpeed(680, 296, 560, 124),
                 C.text('speedDigits', 680, 430, 560, 190, (d) => C.speedText(o, d), speedC),
                 C.text('speedUnit', 680, 622, 560, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
-                C.text('mode', 1560, 612, 330, 28, C.modeText, groundTxt, { align: 1, tracking: 0.2 }),
+                // the drive mode at the top centre, just below the camera cowl (layout_common.NOTCH, to y 128)
+                C.text('mode', 760, 136, 400, 36, C.modeText, groundTxt, { align: 0.5, tracking: 0.25 }),
             ],
             fuelBlock(o, 40, 280, 280),
-            boostTile(o, 1670, 480, 220),
         );
     },
 };
