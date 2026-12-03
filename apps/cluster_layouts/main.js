@@ -93,6 +93,9 @@ mgu.run({
             theme: () => themeNow(),
             enabled: showing,
             sweep: () => settings.get('sweep') !== 'off',
+            // Settings > Animation clock: steady (the renderer updates u_time 20 times a second) unless set to the
+            // renderer's looping clock, which does not play on every car (stars, flag and shift lights frozen)
+            timeFps: () => (settings.get('animClock') === 'loop' ? 0 : 20),
             target: SLOTS[settings.get('clusterSlot')] || 'panel',
             onFresh: D.onFresh,
         });
@@ -117,7 +120,7 @@ mgu.run({
             if (k === 'clusterSlot') { cluster.stop(); cluster = start(); return; }
             if (k === 'look' || k === 'background') return cluster.recolour();
             if (k === 'layout') layout = byId(settings.get('layout'));
-            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads'].indexOf(k) >= 0) cluster.rebuild();
+            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock'].indexOf(k) >= 0) cluster.rebuild();
         });
 
         /* ---------- the car's range and charge signals, from its own catalog ---------- */

@@ -59,6 +59,7 @@ function makeScene(opts) {
         data: () => data,
         live: () => (opts.live === undefined ? true : opts.live()),
         enabled: () => (opts.enabled === undefined ? true : opts.enabled()),
+        timeFps: opts.timeFps,
     });
     engine._tick();   // layers exist only once shown
     return {

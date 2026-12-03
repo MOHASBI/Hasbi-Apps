@@ -60,6 +60,9 @@ const LIVE_GRACE_MS = 1500;                 // a trend line's samples
  *   opts.theme()  the colours now (the layout's palette for the look now)
  *   opts.data()   the car's data now ({ speed km/h, rpm, gear, stage, mode, oil, coolant, demo, ... })
  *   opts.live(), opts.enabled(), opts.sweep() (optional: the start-up sweep wanted), opts.log
+ *   opts.timeFps() (optional) how the animated pieces get u_time: 0 or none, the renderer's own looping clock
+ *   (time: 1, nothing per frame); a number, the renderer updates u_time that many times a second (time_fps), for
+ *   a car whose renderer does not play the looping clock (everything clock-driven frozen)
  *   opts.font() the glyph family ('bold' default, 'light'; font.js), opts.target ('panel' default, 'map', 'hud'), opts.contend (take the slot over from the stock HMI), opts.z
  *   (added to every layer's z: above another client's layers on the same target)
  */
@@ -138,7 +141,9 @@ function startCluster(opts) {
         want.forEach((s) => {
             // shown at once when the old page is up: the new page goes up before the old one goes, so the target
             // is never left empty (which would hand it back to the stock HMI)
-            const ref = cr.effect({ target: TARGET, klass: 'content', z: zShift + (s.z !== undefined ? s.z : Z[s.kind]), x: s.x, y: s.y, w: s.w, h: s.h, fs: FS[s.kind], visible: shown, contend, time: !!(s.time || TIMED[s.kind]) });
+            const timed = !!(s.time || TIMED[s.kind]), fps = timed && opts.timeFps ? Math.max(0, Math.min(60, Number(opts.timeFps()) || 0)) : 0;
+            const clock = fps ? { time_fps: fps } : { time: timed };
+            const ref = cr.effect(Object.assign({ target: TARGET, klass: 'content', z: zShift + (s.z !== undefined ? s.z : Z[s.kind]), x: s.x, y: s.y, w: s.w, h: s.h, fs: FS[s.kind], visible: shown, contend }, clock));
             if (!ref) { warnOnce('piece ' + s.key + ' refused here'); return; }
             const p = { ref, spec: s, colours: '', text: null, value: 0, sent: -1, anim: 0, dyn: '', histSent: -1 };
             if (s.kind !== 'flat') cr.uniform(ref, 'u_size', [s.w, s.h]);

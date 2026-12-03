@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -430,6 +430,22 @@
         [
           "off",
           "Off"
+        ]
+      ]
+    },
+    {
+      "key": "animClock",
+      "label": "Animation clock",
+      "type": "choice",
+      "default": "steady",
+      "options": [
+        [
+          "steady",
+          "Steady: the renderer updates it 20 times a second"
+        ],
+        [
+          "loop",
+          "The cluster's own looping clock (frozen on some cars)"
         ]
       ]
     },

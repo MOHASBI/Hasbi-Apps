@@ -138,6 +138,11 @@ change, a few times an hour):
   is known: the app's **Signals** button has a **Weather and light** page listing this car's wiper and rain
   sensor signals. Then it goes in `app.json` and `shared/data.js` as `d.rain`, and `WEATHER` back on.
 
+**If nothing animates on the cluster** (the stars, Freedom's flag, the shift lights' flash): Settings >
+**Animation clock**. *Steady* (the default here) has the cluster renderer update each animated layer's clock 20
+times a second (`time_fps`); *the cluster's own looping clock* (`time: 1`, nothing per frame, the original
+design) is frozen on some cars.
+
 Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
 `layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
 red-purple dusk, efficient to a teal night. Green pipes frame a huge speed, with the gold coin fuel bar, a gold
