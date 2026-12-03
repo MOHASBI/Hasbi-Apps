@@ -65,6 +65,7 @@ const LIVE_GRACE_MS = 1500;                 // a trend line's samples
  *   a car whose renderer does not play the looping clock (everything clock-driven frozen)
  *   opts.font() the glyph family ('bold' default, 'light'; font.js), opts.target ('panel' default, 'map', 'hud'), opts.contend (take the slot over from the stock HMI), opts.z
  *   (added to every layer's z: above another client's layers on the same target)
+ *   opts.helper (optional) a second cluster beside the app's main one (not the tests' startCluster.last)
  */
 function startCluster(opts) {
     const { client: cr, log } = opts;
@@ -336,7 +337,7 @@ function startCluster(opts) {
         /** For the tests: the groups (pages) the layout has now. */
         _groups: () => Array.from(new Set(specs.map((s) => s.group).filter(Boolean))),
     };
-    startCluster.last = api;
+    if (!opts.helper) startCluster.last = api;   // the tests' handle: the app's main cluster, not a helper beside it
     return api;
 }
 

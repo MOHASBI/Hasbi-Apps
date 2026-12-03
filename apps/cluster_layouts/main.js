@@ -100,6 +100,30 @@ mgu.run({
             onFresh: D.onFresh,
         });
         let cluster = start();
+        /* Settings > Cover the gear box (a test): one fill in the sky's colour at the box's height, drawn on the
+         * renderer's `map` target. With the renderer's local settings pointing map_slot at the slot the KOMBI's
+         * gear box is in (0x101 or 0x102; README "The gear box"), the renderer takes that slot from the stock HMI
+         * (map_take_over_stock) and the box shows our fill instead. Without that setting it goes to the central
+         * map slot, under the panel, where it shows nothing. Default size 1088x480, filled whole. */
+        const mixHex = (a, b, f) => '#' + [1, 3, 5].map((i) => {
+            const x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);
+            return ('0' + Math.round(x + (y - x) * f).toString(16)).slice(-2);
+        }).join('');
+        const coverColour = (t, d) => {
+            if (settings.get('background') !== 'tinted' && !layout.sky) return '#000000';
+            const k = layout.sky ? layout.sky(t, d) : null;
+            return k && /^#[0-9a-f]{6}$/i.test(k.top) && /^#[0-9a-f]{6}$/i.test(k.bottom) ? mixHex(k.top, k.bottom, 0.5) : '#000000';
+        };
+        const COVER = { id: 'cover', palette: (l) => layout.palette(l), pieces: () => [require('./layout_common').flat('cover', 0, 0, 1088, 480, coverColour)] };
+        const startCover = () => startCluster({
+            client: new ClusterRender('cluster_layouts_cover'),
+            layout: () => COVER,
+            options, log, live, data,
+            theme: () => themeNow(),
+            enabled: () => showing() && settings.get('boxCover') === 'on',
+            target: 'map', contend: true, helper: true,
+        });
+        let cover = startCover();
         let lastVehicle = null, lastModeGear = null;
         // the engine-unit readings the layout shows, read fast while it shows
         setInterval(() => {
@@ -118,7 +142,8 @@ mgu.run({
         }, 500);
         settings.onChange((k) => {
             if (k === 'clusterSlot') { cluster.stop(); cluster = start(); return; }
-            if (k === 'look' || k === 'background') return cluster.recolour();
+            if (k === 'boxCover') { cover.stop(); cover = startCover(); return; }
+            if (k === 'look' || k === 'background') { cover.recolour(); return cluster.recolour(); }
             if (k === 'layout') layout = byId(settings.get('layout'));
             if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock'].indexOf(k) >= 0) cluster.rebuild();
         });

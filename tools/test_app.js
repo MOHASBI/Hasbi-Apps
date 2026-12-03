@@ -12,11 +12,11 @@ const path = require('path');
 const Module = require('module');
 const { FakeClient, APP, KIT } = require('./scene');
 
-let app = null, client = null;
+let app = null, client = null, cover = null;
 const load = Module._load;
 Module._load = function (req, parent, isMain) {
     if (req === './kit/mgu') return { run(a) { app = a; } };
-    if (req === './cluster_render_client') return { ClusterRender: function () { client = new FakeClient(); return client; } };
+    if (req === './cluster_render_client') return { ClusterRender: function (name) { const c = new FakeClient(); if (name !== 'cluster_layouts_cover') client = c; else cover = c; return c; } };   // the main cluster's (not the gear-box cover's)
     return load.call(this, req, parent, isMain);
 };
 process.env.SOMEIP_CATALOG = '/nonexistent/someip-interfaces.json';
@@ -75,7 +75,7 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
     check('a colour change sends uniforms only', () => {
         client.reset();
         ctx.settings.set('look', 'sport');
-        assert(client.log.length > 0 && client.log.every((m) => m.op === 'uniform'));
+        assert(client.log.length > 0 && client.log.every((m) => m.op === 'uniform'), JSON.stringify(client.log.filter((m) => m.op !== 'uniform').slice(0, 3)));
     });
     check('km/h: the layout is made again in km/h', () => {
         ctx.settings.set('speedUnit', 'kmh');
@@ -88,6 +88,14 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
         assert(texts.indexOf('80') >= 0, JSON.stringify(texts));
     });
     await sleep(200);
+    check('gear-box cover off by default: nothing on the map target', () => assert(Array.from(cover.layers.values()).filter((l) => l.kind === 'effect').length === 0));
+    ctx.settings.set('boxCover', 'on');
+    await sleep(1500);
+    check('gear-box cover on: one fill on the map target, taking the slot from the stock HMI', () => {
+        const e = Array.from(cover.layers.values()).filter((l) => l.kind === 'effect');
+        assert(e.length === 1 && e[0].opts.target === 'map' && e[0].opts.contend && e[0].opts.visible === true, JSON.stringify(e.map((l) => l.opts)));
+    });
+    ctx.settings.set('boxCover', 'off');
     check('the page draws', () => assert(pages > 0));
     check('warnings only for what this machine lacks (no catalog, no diagnostic link)', () => assert(warns.some((w) => /catalog not readable/.test(w)) && warns.every((w) => /catalog not readable|TASU/.test(w)), JSON.stringify(warns)));
     console.log(ok + ' passed');

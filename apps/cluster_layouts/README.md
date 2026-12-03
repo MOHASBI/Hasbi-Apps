@@ -89,6 +89,25 @@ box doesn't show on the car (only its top edge peeks out): the box sits above th
 draws can fill it. By default the layouts leave plain black round it, so the box's black window
 disappears into the background; Settings > Frame behind the gear box puts a grey frame round it instead.
 
+### The gear box (test)
+
+The KOMBI's dark box may be stock content in a slot of its own: Signals page 2 on one car showed head unit
+content shown in **0x101** (0x1000311) and **0x102** (0x1000313). The test points the renderer's `map` target
+at one of them, so the renderer takes that slot from the stock HMI, and the app draws a sky-coloured fill
+into it (Settings > Test: cover the gear box). The renderer's local settings need root on the head unit:
+
+```sh
+F=/var/opt/cluster-render/cluster-render.local.conf
+[ -f $F ] && cp -p $F $F.bak || touch $F.none          # a backup (or a note that there was no file)
+printf '\n# gear-box cover test\nmap_slot = 0x101\nguide_hold = 0\n' >> $F
+systemctl restart cluster-render
+```
+
+Then Settings > Test: cover the gear box > On. For 0x102: `sed -i 's/^map_slot = 0x101$/map_slot = 0x102/' $F`
+and restart. To undo: `[ -f $F.bak ] && mv $F.bak $F || rm -f $F $F.none`, restart, and set the test Off.
+While `map_slot` is moved, the map target (the Map centre's take-over, Waze on the cluster) goes to that slot
+instead of the centre. `guide_hold = 0` because the CarPlay-box hold follows the map target.
+
 **M cars** (Settings > Cluster > M car): an M car's KOMBI leaves two more dark boxes in the middle of the
 panel while a layout is up, over whatever is drawn there. With the setting on, each layout moves its readings
 round them: Digital dash makes its middle and right top tiles one line high above the boxes, Track moves its gear

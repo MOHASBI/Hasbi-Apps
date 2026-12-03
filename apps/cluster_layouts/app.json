@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.15.3",
+  "version": "0.16.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -297,6 +297,22 @@
         [
           "0x202",
           "0x202 (test only: the layout does not show on some cars)"
+        ]
+      ]
+    },
+    {
+      "key": "boxCover",
+      "label": "Test: cover the gear box (needs the renderer set up, README)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On: a sky-coloured fill on the renderer's map target"
         ]
       ]
     },
