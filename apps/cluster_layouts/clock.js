@@ -48,4 +48,7 @@ function hm(ms) {
     return (twelve ? (t.h % 12) || 12 : t.h) + ':' + mm;
 }
 
-module.exports = { ZONES, setZone, setTwelve, local, hm, inDst };
+/** True when daylight saving is in force now (ms: a UTC time, default now) in the zone set. */
+const dstNow = (ms) => inDst(zone, ms === undefined ? Date.now() : ms);
+
+module.exports = { ZONES, setZone, setTwelve, local, hm, inDst, dstNow };

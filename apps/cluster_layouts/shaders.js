@@ -764,4 +764,161 @@ void main() {
     gl_FragColor = vec4(a > 0.0 ? min(col / max(a, 0.001), vec3(1.0)) : vec3(0.0), a);
 }`;
 
-module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS };
+/**
+ * A five-point gold star with two eyes, filling its square (Mario Night's red-line star).
+ *   u_color   the star's colour (with its alpha)
+ */
+const STAR_FS = `#version 100
+${HIGHP}${COMMON}
+uniform vec2 u_size;
+uniform vec4 u_color;
+varying vec2 v_uv;
+float star5(vec2 p, float r, float rf) {
+    vec2 k1 = vec2(0.809016994, -0.587785252), k2 = vec2(-k1.x, k1.y);
+    p.x = abs(p.x);
+    p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+    p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+    p.x = abs(p.x);
+    p.y -= r;
+    vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0.0, 1.0);
+    float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+    return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+}
+void main() {
+    vec2 q = v_uv * u_size - u_size * vec2(0.5, 0.53);
+    float r = min(u_size.x, u_size.y) * 0.47;
+    float d = star5(q * vec2(1.0, -1.0), r, 0.5);
+    vec4 acc = vec4(u_color.rgb, clamp(0.5 - d, 0.0, 1.0) * u_color.a);
+    vec2 e = vec2(abs(q.x) - r * 0.16, q.y + r * 0.02) / vec2(r * 0.07, r * 0.16);
+    acc = over(acc, vec3(0.08, 0.06, 0.02), clamp((1.0 - length(e)) * r * 0.16, 0.0, 1.0) * acc.a);
+    gl_FragColor = acc;
+}`;
+
+/**
+ * Mario Night (layout_mario_night.js): the sky, by the time of day and the weather. A gradient (u_top to
+ * u_bottom: the layout blends night, dawn, day and dusk colours by the clock), and over it, each faded in by
+ * u_mood: the night's small twinkling stars, big gold power-up stars and crescent moon; the day's sun; soft
+ * overcast clouds drifting; rain falling. All on the renderer's own clock (u_time); the layout sends only
+ * u_mood, u_sun and the colours, when they change (a few times an hour). Drawn in panel coordinates (u_origin:
+ * the layer's top-left on the panel), so a sky split round the map or the stock centre lines up. No loops.
+ *   u_origin  the layer's x, y on the panel
+ *   u_moon    the moon's centre x, y on the panel and radius (radius 0: no moon)
+ *   u_sun     the sun's centre x, y on the panel and radius
+ *   u_mood    night 0..1 (stars, moon), sun 0..1, rain 0..1, overcast 0..1
+ *   u_top, u_bottom (the sky at y 0 and y 720), u_star, u_gold, u_moonc, u_sunc, u_overc (overcast clouds),
+ *   u_rainc
+ */
+const NIGHT_FS = `#version 100
+${HIGHP}${COMMON}${HASH}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform vec2 u_origin;
+uniform vec3 u_moon;
+uniform vec3 u_sun;
+uniform vec4 u_mood;
+uniform vec3 u_top;
+uniform vec3 u_bottom;
+uniform vec3 u_star;
+uniform vec3 u_gold;
+uniform vec3 u_moonc;
+uniform vec3 u_sunc;
+uniform vec3 u_overc;
+uniform vec3 u_rainc;
+varying vec2 v_uv;
+float starShape(vec2 p, float r, float rf) {
+    vec2 k1 = vec2(0.809016994, -0.587785252), k2 = vec2(-k1.x, k1.y);
+    p.x = abs(p.x);
+    p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+    p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+    p.x = abs(p.x);
+    p.y -= r;
+    vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0.0, 1.0);
+    float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+    return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+}
+float vnoise(vec2 q) {
+    vec2 i = floor(q), f = fract(q);
+    f = f * f * (3.0 - 2.0 * f);
+    float n = i.x + i.y * 57.0;
+    return mix(mix(hash1(n), hash1(n + 1.0), f.x), mix(hash1(n + 57.0), hash1(n + 58.0), f.x), f.y);
+}
+/* a falling streak in columns cw wide, slanted: its brightness at p */
+float rainLayer(vec2 p, float cw, float speed, float len, float seed) {
+    float x = p.x + p.y * 0.2;
+    float c = floor(x / cw), fx = x - c * cw;
+    float h = hash1(c * 13.1 + seed);
+    float xo = 3.0 + h * (cw - 6.0);
+    float period = 210.0 + 120.0 * hash1(c * 7.7 + seed + 3.0);
+    float along = mod(p.y - u_time * speed - h * 900.0, period);
+    float body = clamp(1.0 - along / len, 0.0, 1.0) * step(0.0, along);
+    return body * clamp(1.2 - abs(fx - xo), 0.0, 1.0);
+}
+void main() {
+    vec2 p = v_uv * u_size + u_origin;
+    float t = u_time;
+    float yf = clamp(p.y / 720.0, 0.0, 1.0);
+    vec3 col = mix(u_top, u_bottom, yf);
+    /* the sun: a glow and a disc */
+    if (u_mood.y > 0.0) {
+        float ds = length(p - u_sun.xy) - u_sun.z;
+        col += u_sunc * exp(-max(ds, 0.0) / (u_sun.z * 1.4)) * 0.45 * u_mood.y;
+        col = mix(col, mix(u_sunc, vec3(1.0, 1.0, 0.92), 0.35), clamp(0.5 - ds, 0.0, 1.0) * u_mood.y);
+    }
+    if (u_mood.x > 0.0) {
+        /* the small stars: one in some 48 px cells, kept off the cell's edges, fewer low down */
+        vec2 cs = vec2(48.0);
+        vec2 c = floor(p / cs), f = p - c * cs;
+        float n = c.x * 57.0 + c.y * 131.0;
+        if (hash1(n) < 0.42 - 0.25 * yf) {
+            vec2 sp = vec2(8.0) + vec2(hash1(n + 1.0), hash1(n + 2.0)) * (cs - 16.0);
+            float r = 0.9 + 1.4 * hash1(n + 3.0);
+            float tw = 0.45 + 0.55 * (0.5 + 0.5 * sin(t * (1.2 + 2.2 * hash1(n + 4.0)) + hash1(n + 5.0) * 6.283));
+            float d = length(f - sp);
+            float core = clamp(r - d + 0.5, 0.0, 1.0);
+            float halo = exp(-d * d / (r * r * 6.0)) * 0.35;
+            vec2 q = abs(f - sp);
+            float ray = hash1(n + 6.0) > 0.7 ? exp(-q.y * 1.6) * exp(-q.x / (r * 3.5)) + exp(-q.x * 1.6) * exp(-q.y / (r * 3.5)) : 0.0;
+            col = mix(col, u_star, clamp((core + halo + ray * 0.6) * tw, 0.0, 1.0) * u_mood.x);
+        }
+        /* the big gold stars: only in the top band (clear of the readings), none by the moon */
+        vec2 bs = vec2(200.0, 150.0);
+        vec2 bc = floor(p / bs), bf = p - bc * bs;
+        float m = bc.x * 31.0 + 400.0;
+        vec2 sp = vec2(40.0, 30.0) + vec2(hash1(m + 1.0), hash1(m + 2.0)) * (bs - vec2(80.0, 70.0));
+        if (bc.y < 0.5 && hash1(m) < 0.5 && (u_moon.z <= 0.0 || length(bc * bs + sp - u_moon.xy) > u_moon.z + 70.0)) {
+            float pulse = 0.5 + 0.5 * sin(t * 1.5 + hash1(m + 3.0) * 6.283);
+            float r = 11.0 + 5.0 * hash1(m + 4.0) + 2.0 * pulse;
+            float a = 0.25 * sin(t * 0.7 + hash1(m + 5.0) * 6.283);
+            vec2 q = bf - sp;
+            q = vec2(cos(a) * q.x - sin(a) * q.y, sin(a) * q.x + cos(a) * q.y);
+            float d = starShape(q * vec2(1.0, -1.0), r, 0.5);
+            col += u_gold * exp(-max(d, 0.0) / 9.0) * (0.25 + 0.3 * pulse) * u_mood.x;
+            col = mix(col, u_gold, clamp(0.5 - d, 0.0, 1.0) * u_mood.x);
+            vec2 e = vec2(abs(q.x) - r * 0.16, q.y + r * 0.02) / vec2(r * 0.07, r * 0.16);
+            col = mix(col, vec3(0.08, 0.06, 0.02), clamp((1.0 - length(e)) * r * 0.16, 0.0, 1.0) * clamp(0.5 - d, 0.0, 1.0) * u_mood.x);
+        }
+        /* the crescent moon, with a soft glow */
+        if (u_moon.z > 0.0) {
+            float dm = length(p - u_moon.xy) - u_moon.z;
+            float dc = length(p - u_moon.xy - vec2(u_moon.z * 0.42, -u_moon.z * 0.18)) - u_moon.z * 0.86;
+            float cres = max(dm, -dc);
+            col += u_moonc * exp(-max(dm, 0.0) / (u_moon.z * 0.6)) * 0.18 * u_mood.x;
+            col = mix(col, u_moonc, clamp(0.5 - cres, 0.0, 1.0) * u_mood.x);
+        }
+    }
+    /* overcast: soft cloud banks drifting slowly, thicker at the top */
+    if (u_mood.w > 0.0) {
+        vec2 q = p / vec2(300.0, 120.0) + vec2(t * 0.012, 0.0);
+        float nz = vnoise(q) * 0.65 + vnoise(q * 2.3 + 7.0) * 0.35;
+        float cover = smoothstep(0.35, 0.7, nz) * (1.0 - 0.55 * yf);
+        col = mix(col, u_overc * (0.85 + 0.3 * nz), cover * u_mood.w);
+    }
+    /* rain: two layers of slanted streaks, the near ones longer and faster */
+    if (u_mood.z > 0.0) {
+        float r = rainLayer(p, 23.0, 900.0, 42.0, 1.0) * 0.55 + rainLayer(p, 13.0, 620.0, 24.0, 5.0) * 0.32;
+        col = mix(col, u_rainc, clamp(r, 0.0, 1.0) * u_mood.z);
+    }
+    gl_FragColor = vec4(col, 1.0);
+}`;
+
+module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS, NIGHT_FS, STAR_FS };

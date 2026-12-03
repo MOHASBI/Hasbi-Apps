@@ -2,7 +2,7 @@
   "id": "cluster_centre",
   "title": "Cluster Centre",
   "description": "Pages of engine, gearbox, xDrive and eDrive data, warm-up, turbo cool-down, a shift light and a 0-60 timer in the centre of the factory cluster, drawn by the cluster itself",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9M",
@@ -31,6 +31,10 @@
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "_optional": "gearbox oil temperature; the xDrive split then comes from the transfer case or the drive mode",
       "basicDataSet": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "day or night from the light sensor (Mario Night's sky)",
+      "statusDayNightChangeOver": "rs"
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "ExteriorTemperature": "s",

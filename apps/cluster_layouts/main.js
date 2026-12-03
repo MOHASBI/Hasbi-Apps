@@ -127,9 +127,19 @@ mgu.run({
             log.info('signals for ranges, fuel and charge: ' + found.list.length);
             found.list.slice(0, 60).forEach((s) => log.info('  ' + s.iface + ' ' + s.field + (s.get ? ' get' : '') + (s.notify ? ' notify' : '') + ' {' + s.members.slice(0, 12).join(', ') + '}'));
         }
-        let page = 0;   // 0: status; 1...: the signal list, SIGNALS_PER_PAGE a page
-        // 0: status; 1: the raw drive-mode and range values; 2: what the cluster has up; 3...: the signal list
-        const pages = () => 3 + Math.ceil(found.list.length / SIGNALS_PER_PAGE);
+        /* the car's wiper and rain sensor signals, by their names in its catalog (interfaces too: a Wiper
+         * interface's field may be called just "Status"): what Mario Night's rain needs declared in app.json.
+         * (Case matters: "Rain" but not powertrain's "train" or "drain".) */
+        const WEATHER = /[Ww]iper|[Ww]isch|Rain|^rain|[Rr]egensens|[Nn]iederschlag|[Pp]recip|[Ww]eather|[Ww]etter/;
+        const weather = findSignals({ match: WEATHER, iface: true });
+        if (!weather.error) {
+            log.info('signals for wipers and rain: ' + weather.list.length);
+            weather.list.slice(0, 40).forEach((s) => log.info('  ' + s.iface + ' ' + s.field + (s.get ? ' get' : '') + (s.notify ? ' notify' : '') + ' {' + s.members.slice(0, 12).join(', ') + '}'));
+        }
+        let page = 0;
+        // 0: status; 1: the raw drive-mode and range values; 2: what the cluster has up; 3: weather and light
+        // (the light sensor, the wiper and rain signals); 4...: the range signal list
+        const pages = () => 4 + Math.ceil(found.list.length / SIGNALS_PER_PAGE);
 
         ui.onClick('BTN_SHOW', () => { settings.set('show', showing() ? 'off' : 'on'); return render(); });
         ui.onClick('BTN_SIGNALS', () => { logView = null; page = (page + 1) % Math.max(1, pages()); return render(); });
@@ -162,6 +172,7 @@ mgu.run({
                 // and the local time
                 ['range and charge signals', sigList(found, n(40, 400))],
                 ['time and date signals', sigList(findSignals({ match: /time|date|uhrzeit|datum|zone|clock/i }), n(25, 300))],
+                ['wiper and rain signals', sigList(weather, n(25, 300))],
                 ['cluster-render log', logs.tail(logs.RENDER_LOG, n(50, 1500))],
                 ['this app\'s log', logs.tail(path.join(ctx.dataDir || '.', 'cluster_layouts.log'), n(30, 400))],
                 ['Cluster Centre log', logs.siblingLog(ctx.dataDir || '.', 'cluster_centre', n(20, 300))],
@@ -219,9 +230,21 @@ mgu.run({
                 lines.slice(0, 15).forEach((l, i) => cv.text(l.slice(0, 140), 48, 116 + i * 26, 16, t.text, { font: 'label', literal: true }));
                 return ui.image('MAIN_GFX', cv);
             }
-            if (page > 2) {
-                cv.text('Signals on this car for ranges, fuel and charge (' + found.list.length + ')   ·   page ' + (page - 2) + ' of ' + (pages() - 3), 48, 70, 26, t.text, { font: 'bold', literal: true });
-                found.list.slice((page - 3) * SIGNALS_PER_PAGE, (page - 2) * SIGNALS_PER_PAGE).forEach((s, i) => {
+            if (page === 3) {
+                const d = data();
+                cv.text('Weather and light (for Mario Night\'s sky; photograph this page)', 48, 70, 26, t.text, { font: 'bold', literal: true });
+                cv.text('Light sensor: ' + (d.lightNight === true ? 'night' : d.lightNight === false ? 'day' : 'nothing yet') + '   ·   raw: ' + rawOf('statusDayNightChangeOver'), 48, 116, 18, t.text, { font: 'label', literal: true });
+                cv.text(weather.error ? 'Wiper and rain signals: ' + weather.error : 'Wiper and rain signals on this car (' + weather.list.length + ')' + (weather.list.length > 9 ? ', the first 9 (all of them under Logs)' : ''), 48, 160, 20, t.text, { font: 'bold', literal: true });
+                weather.list.slice(0, 9).forEach((s, i) => {
+                    const y = 200 + i * 50;
+                    cv.text(s.iface.replace(/^de\.bmw\./, '') + '  ·  ' + s.field + (s.get ? '  get' : '') + (s.notify ? '  notify' : ''), 48, y, 18, t.text, { font: 'label', literal: true });
+                    cv.text(s.members.slice(0, 10).join(', ').slice(0, 150), 72, y + 22, 15, t.dim, { font: 'label', literal: true });
+                });
+                return ui.image('MAIN_GFX', cv);
+            }
+            if (page > 3) {
+                cv.text('Signals on this car for ranges, fuel and charge (' + found.list.length + ')   ·   page ' + (page - 3) + ' of ' + (pages() - 4), 48, 70, 26, t.text, { font: 'bold', literal: true });
+                found.list.slice((page - 4) * SIGNALS_PER_PAGE, (page - 3) * SIGNALS_PER_PAGE).forEach((s, i) => {
                     const y = 130 + i * 54;
                     cv.text(s.iface.replace(/^de\.bmw\./, '') + '  ·  ' + s.field + (s.get ? '  get' : '') + (s.notify ? '  notify' : ''), 48, y, 20, t.text, { font: 'label', literal: true });
                     cv.text(s.members.slice(0, 10).join(', ').slice(0, 150), 72, y + 24, 16, t.dim, { font: 'label', literal: true });

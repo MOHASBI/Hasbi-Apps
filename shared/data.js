@@ -185,6 +185,17 @@ function startData(ctx, opts) {
             if (isNum(b) && b >= 0 && b < 254) put('boostCar', b / 10);
         },
     }, 'driving mode');
+    // day or night from the car's light sensor (as Cluster Info reads it): TAG / 1 day, NACHT / 2 night, others no change.
+    // Kept until it changes: the car sends it only then. (Mario Night's sky darkens in a tunnel or a storm by day.)
+    const DAY_NIGHT = { KEINE_AENDERUNG: 0, TAG: 1, NACHT: 2, SIGNAL_UNGUELTIG: 3 };
+    watch('de.bmw.infotainment.vehicle.Vehicle', {
+        statusDayNightChangeOver: (v) => {
+            fes('statusDayNightChangeOver')(v);
+            let c = v && typeof v === 'object' ? (v.dayNightChangeOver !== undefined ? v.dayNightChangeOver : Object.keys(v).map((k) => v[k])[0]) : v;
+            if (typeof c === 'string' && c in DAY_NIGHT) c = DAY_NIGHT[c];
+            if (c === 1 || c === 2) { x.lightNight = c === 2; x.at.lightNight = Date.now(); }
+        },
+    }, 'day / night');
     watch('de.bmw.infrastructure.EnvironmentalInformation', { ExteriorTemperature: (v) => put('outside', sc('ambient', v && v.temperatureExterior)) }, 'outside temperature');
     watch('de.bmw.infrastructure.analytics.BasicDataSet', {
         basicDataSet: (v) => {
@@ -390,6 +401,7 @@ function startData(ctx, opts) {
             o.fuelPct = isNum(o.fuelLevel) ? Math.max(0, Math.min(100, o.fuelLevel / tank * 100)) : undefined;
             if (o.engineOn === undefined && Date.now() - (x.at.engineState || 0) < 60000) o.engineOn = x.engineState === 'on';
             if (x.startWhy) o.startWhy = x.startWhy;
+            if (typeof x.lightNight === 'boolean') o.lightNight = x.lightNight;
             return o;
         },
         /** The page on screen needs these (data keys): read them fast. */

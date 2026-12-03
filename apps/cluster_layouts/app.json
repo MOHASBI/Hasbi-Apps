@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -31,6 +31,10 @@
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "_optional": "gearbox oil temperature; the xDrive split then comes from the transfer case or the drive mode",
       "basicDataSet": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "day or night from the light sensor (Mario Night's sky)",
+      "statusDayNightChangeOver": "rs"
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "ExteriorTemperature": "s",
@@ -217,6 +221,10 @@
         [
           "mario_playful",
           "Mario Playful"
+        ],
+        [
+          "mario_night",
+          "Mario Night"
         ]
       ]
     },

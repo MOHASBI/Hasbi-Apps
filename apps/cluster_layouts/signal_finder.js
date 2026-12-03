@@ -40,7 +40,7 @@ function findSignals(opts) {
         const fields = db.interfaces[iface].fields || {};
         Object.keys(fields).forEach((name) => {
             const f = fields[name], mem = members(db, f.dataRef, 0);
-            const own = re.test(name), inMembers = mem.filter((m) => re.test(m));
+            const own = re.test(name) || !!(opts && opts.iface && re.test(iface)), inMembers = mem.filter((m) => re.test(m));
             if (!own && !inMembers.length) return;
             list.push({ iface, field: name, get: !!(f.getter && f.getter.id), notify: !!f.notifier, members: own ? mem : inMembers, own });
         });

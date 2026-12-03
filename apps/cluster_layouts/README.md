@@ -3,8 +3,8 @@
 *Part of [iDrive 7 cluster apps](../../README.md), with Cluster Info and [Cluster Centre](../cluster_centre/README.md).*
 
 Custom layouts for the whole instrument cluster of a BMW with iDrive 7 (MGU), **drawn by the cluster
-itself**. Nine original layouts (Analog sport, Digital round, Modern wide, Digital dash, Freedom, Retro,
-Track, Mario Loud and Mario Playful), each in comfort, sport and efficient colours (following the
+itself**. Ten original layouts (Analog sport, Digital round, Modern wide, Digital dash, Freedom, Retro,
+Track, Mario Loud, Mario Playful and Mario Night), each in comfort, sport and efficient colours (following the
 selector's S / M programme, or chosen), each with three centres: the **readings**, the **map** (Waze or
 the stock map shows in the middle), or the **stock** centre content.
 
@@ -122,6 +122,36 @@ gold block with a ? in the corner. An original design: no Nintendo art, sprites 
 block shapes and text.
 
 ![Mario Playful](../../docs/mario_playful.png)
+
+### Mario Night
+
+A Mario-inspired cluster under a sky that follows the time of day and the weather, all animated by the
+cluster itself (`NIGHT_FS`, on its own clock: the head unit sends only a few numbers and colours, when they
+change, a few times an hour):
+
+- **Night:** a deep blue sky full of small twinkling stars, big gold power-up stars pulsing along the top and
+  a crescent moon.
+- **Dawn and dusk:** orange and pink skies, the stars fading, the sun low behind the cloud on the right.
+- **Day:** a bright blue sky, the sun higher, white clouds.
+- **Dark by day** (the car's light sensor, `Vehicle.statusDayNightChangeOver`: a tunnel, a storm): overcast,
+  grey clouds drifting.
+- **Rain:** grey skies and rain falling. *Not wired to the car yet:* the app's **Signals** button has a
+  **Weather and light** page listing this car's wiper and rain sensor signals (from its own catalog); once the
+  right one is known it goes in `app.json` and `shared/data.js` as `d.rain`.
+
+Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
+`layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
+red-purple dusk, efficient to a teal night. Green pipes frame a huge speed, with the gold coin fuel bar, a gold
+star that lights up at the red line and the gear in a gold block. An original design: no Nintendo art,
+sprites or character images, only shapes and text drawn by the cluster's shaders.
+
+![Mario Night](../../docs/mario_night.png)
+![Mario Night by day](../../docs/mario_night_day.png)
+![Mario Night in the rain](../../docs/mario_night_rain.png)
+
+To see it move without the car: `node tools/preview_live.js --layout mario_night` writes `preview_live.html`;
+open it in a browser: a time slider, a time-lapse through the day, rain and the light sensor to try. Still
+pictures: `node tools/preview.js --layout mario_night --hour 7.5 [--rain 1] [--dark]`.
 
 *(Drawn by `tools/preview.js` from the same shaders the cluster runs; the map is a stand-in for the real one.)*
 
