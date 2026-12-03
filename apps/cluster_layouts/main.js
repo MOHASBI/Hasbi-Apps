@@ -230,7 +230,12 @@ mgu.run({
                 cv.text('What the cluster shows besides this app (the renderer\'s report; photograph it with a layout up)', 48, 70, 24, t.text, { font: 'bold', literal: true });
                 const txt = cluster.rendererStatus();
                 const lines = txt ? txt.split('\n').filter((l) => /^slot 0x|^target (panel|map|hud)|^dcsm/.test(l)) : ['nothing yet: the Cluster renderer answers from 0.3.107 on'];
-                lines.slice(0, 15).forEach((l, i) => cv.text(l.slice(0, 140), 48, 116 + i * 26, 16, t.text, { font: 'label', literal: true }));
+                // the renderer's own lines full width, then every slot row in two columns (a third of them
+                // were cut off at 15 lines)
+                const head = lines.filter((l) => !/^slot 0x/.test(l)).slice(0, 6), rows = lines.filter((l) => /^slot 0x/.test(l)).slice(0, 32);
+                head.forEach((l, i) => cv.text(l.slice(0, 140), 48, 116 + i * 24, 16, t.text, { font: 'label', literal: true }));
+                const half = Math.ceil(rows.length / 2), y0 = 116 + head.length * 24 + 8;
+                rows.forEach((l, i) => cv.text(l.slice(0, 70), i < half ? 48 : 980, y0 + (i % half) * 22, 15, t.text, { font: 'label', literal: true }));
                 return ui.image('MAIN_GFX', cv);
             }
             if (page === 3) {
