@@ -795,6 +795,44 @@ void main() {
 }`;
 
 /**
+ * A puffy cloud (Mario Night): three round bumps over a rounded base, merged smoothly, shaded darker
+ * underneath and lit along the top, with a soft outline; drifting a little on the renderer's clock. Its shape
+ * keeps inside its rectangle (about 2.2 times as wide as high); see-through outside it.
+ *   u_seed    varies the bumps from cloud to cloud
+ *   u_body (its lit top), u_shade (underneath), u_rim (the outline)
+ */
+const CLOUD_FS = `#version 100
+${HIGHP}${COMMON}${HASH}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform float u_seed;
+uniform vec3 u_body;
+uniform vec3 u_shade;
+uniform vec3 u_rim;
+varying vec2 v_uv;
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float capsule(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
+void main() {
+    float W = u_size.x, H = u_size.y;
+    vec2 p = v_uv * u_size;
+    /* a slow drift and bob */
+    p -= vec2(sin(u_time * 0.12 + u_seed * 2.1) * W * 0.03, sin(u_time * 0.21 + u_seed * 1.3) * H * 0.02);
+    float j1 = (hash1(u_seed + 1.0) - 0.5) * 0.08, j2 = (hash1(u_seed + 2.0) - 0.5) * 0.08, j3 = (hash1(u_seed + 3.0) - 0.5) * 0.06;
+    float k = H * 0.07;
+    float d = capsule(p, vec2(0.21 * W, 0.66 * H), vec2(0.79 * W, 0.66 * H), 0.2 * H);
+    d = smin(d, length(p - vec2((0.33 + j1) * W, 0.52 * H)) - 0.22 * H, k);
+    d = smin(d, length(p - vec2((0.52 + j3) * W, (0.37 + j2) * H)) - 0.29 * H, k);
+    d = smin(d, length(p - vec2((0.70 - j1) * W, 0.54 * H)) - 0.2 * H, k);
+    if (d > 2.0) { gl_FragColor = vec4(0.0); return; }
+    /* lit at the top, shaded underneath, a little light along the upper edge */
+    vec3 col = mix(u_body, u_shade, smoothstep(0.45 * H, 0.86 * H, p.y));
+    col = mix(col, u_body * 1.04 + 0.04, clamp(1.0 + d / (H * 0.06), 0.0, 1.0) * (1.0 - smoothstep(0.3 * H, 0.6 * H, p.y)) * 0.6);
+    /* the outline */
+    col = mix(col, u_rim, clamp(1.0 - abs(d + 1.5) / 1.6, 0.0, 1.0));
+    gl_FragColor = vec4(col, clamp(0.5 - d, 0.0, 1.0));
+}`;
+
+/**
  * Mario Night (layout_mario_night.js): the sky, by the time of day and the weather. A gradient (u_top to
  * u_bottom: the layout blends night, dawn, day and dusk colours by the clock), and over it, each faded in by
  * u_mood: the night's small twinkling stars, big gold power-up stars and crescent moon; the day's sun; soft
@@ -946,4 +984,4 @@ void main() {
     gl_FragColor = vec4(col, 1.0);
 }`;
 
-module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS, NIGHT_FS, STAR_FS };
+module.exports = { HIGHP, COMMON, GLYPH, FLAT_FS, PANEL_FS, DIAL_FS, BAND_FS, TEXT_FS, BG_FS, ICON_FS, SPARK_FS, CAR_FS, LEDS_FS, FLAG_FS, EAGLE_FS, FIREWORKS_FS, NIGHT_FS, STAR_FS, CLOUD_FS };

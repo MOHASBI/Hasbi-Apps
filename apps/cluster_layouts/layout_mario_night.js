@@ -17,7 +17,7 @@ const clock = require('./clock');
 
 const BASE = {
     skyTop: '#04061a', skyBottom: '#1a2a6e', star: '#ffffff', moon: '#fff4c2',
-    cloud: '#2a3878', cloudHi: '#3f52a3', ground: '#137a30',
+    cloud: '#1f2753', cloudHi: '#36427e', ground: '#137a30',
     pipeTop: '#2fd465', pipeBottom: '#0f7a28', pipeEdge: '#8ff0a0',
     text: '#ffffff', dim: '#aebcff', track: '#131a2e', red: '#e52521', blue: '#2b6bff',
     gold: '#ffd23e', goldDark: '#c78d05', gearBorder: '#fff3b0', ink: '#7a4a00',
@@ -102,8 +102,9 @@ function sky(t, d) {
         sun: [1610, Math.round(165 - 70 * arc), 40],
         sunc: mixHex('#ff8a3d', '#ffe14d', Math.sqrt(arc)),
         overc: mixHex('#1c2333', '#9aa3b2', day), rainc: mixHex('#6f7fa8', '#e6eeff', day),
-        cloud: mixHex(mixHex(t.cloud, '#e6f0ff', day), '#6c7586', grey * 0.8),
+        cloud: mixHex(mixHex(t.cloud, '#cfe2fb', day), '#6c7586', grey * 0.8),
         cloudHi: mixHex(mixHex(t.cloudHi, '#ffffff', day), '#8a93a3', grey * 0.8),
+        cloudRim: mixHex(mixHex('#1a2250', '#9cc0ec', day), '#4a5262', grey * 0.8),
         ground: mixHex(t.ground, '#1faa3d', day), dim: mixHex(t.dim, '#f2f5ff', day),
         sunrise: st.rise, sunset: st.set,
     } };
@@ -164,12 +165,11 @@ const MOON = [300, 100, 38];
 const night = (key, x, y, w, h) => ({ key, kind: 'night', x, y, w, h, params: { u_origin: [x, y], u_moon: MOON },
     colors: (t, d) => { const s = sky(t, d); return { top: s.top, bottom: s.bottom, star: t.star, gold: t.gold, moonc: t.moon, sunc: s.sunc, overc: s.overc, rainc: s.rainc }; },
     dyn: (d, t) => { const s = sky(t, d); return { u_mood: s.mood, u_sun: s.sun }; } });
-/** A cloud: a wide block with a bump on top; white by day, dim at night, grey in the rain. */
+/** A puffy cloud (shaders.js CLOUD_FS), w wide and w / 2.2 high, drifting a little: white by day, dim blue
+ * at night (grey in the rain, with the weather on). */
 function cloud(n, x, y, w) {
-    return [
-        C.flat('cloud' + n + 'a', x, y + 20, w, 24, (t, d) => sky(t, d).cloud),
-        C.flat('cloud' + n + 'b', x + Math.round(w * 0.3), y, Math.round(w * 0.4), 24, (t, d) => sky(t, d).cloudHi),
-    ];
+    return [{ key: 'cloud' + n, kind: 'cloud', x, y, w, h: Math.round(w / 2.2), params: { u_seed: [n * 3.7] },
+        colors: (t, d) => { const s = sky(t, d); return { body: s.cloudHi, shade: s.cloud, rim: s.cloudRim }; } }];
 }
 const ground = (t, d) => sky(t, d).ground;
 /** A green pipe: a lip over a column, framing the speed. */
@@ -265,8 +265,8 @@ module.exports = {
         return [night('bg', 0, 0, 1920, 720),
             // C.flat('bgGroundL', 0, 600, 560, 52, ground), C.flat('bgGroundR', 1360, 600, 560, 52, ground),   (GROUND)
             ...(GROUND ? [C.flat('bgGroundL', 0, 600, 560, 52, ground), C.flat('bgGroundR', 1360, 600, 560, 52, ground)] : [])].concat(
-            cloud(1, 420, 150, 200),
-            cloud(2, 1520, 150, 220),
+            cloud(1, 380, 92, 240),
+            cloud(2, 1450, 100, 250),
             // pipe('L', 576, 430, 96, 222), pipe('R', 1248, 430, 96, 222),   (PIPES)
             PIPES ? pipe('L', 576, 430, 96, 222) : [],
             PIPES ? pipe('R', 1248, 430, 96, 222) : [],
