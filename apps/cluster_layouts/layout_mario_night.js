@@ -237,11 +237,7 @@ module.exports = {
                 ],
                 [rpmBar(o, 560, bot + 10, 800, 28)],
                 fuelBlock(o, 1670, 480, 220),
-                tempTile('oil', 'OIL', 30, 450, 180, (d) => C.tempText(o, d.oil)),
-                tempTile('coolant', 'COOLANT', 30, 530, 180, (d) => C.tempText(o, d.coolant)),
                 [
-                    C.text('clock', 30, bot + 10, 150, 30, C.clock, white, { align: 0 }),
-                    C.text('outside', 190, bot + 10, 150, 30, (d) => C.outsideText(o, d.outside), groundTxt, { align: 0 }),
                     C.text('mode', 1670, bot, 220, 26, C.modeText, groundTxt, { align: 0, tracking: 0.2 }),
                 ],
             );
@@ -256,13 +252,9 @@ module.exports = {
                     gearOverSpeed(60, 236, 460, 90),
                     C.text('speedDigits', 60, 330, 460, 170, (d) => C.speedText(o, d), speedC),
                     C.text('speedUnit', 60, 502, 460, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
-                    C.text('clock', 60, 560, 180, 30, C.clock, white, { align: 0 }),
-                    C.text('outside', 260, 560, 180, 30, (d) => C.outsideText(o, d.outside), groundTxt, { align: 0 }),
                     C.text('mode', 60, 610, 300, 26, C.modeText, groundTxt, { align: 0, tracking: 0.2 }),
                 ],
                 fuelBlock(o, 1120, 200, 260),
-                tempTile('oil', 'OIL', 1120, 470, 130, (d) => C.tempText(o, d.oil)),
-                tempTile('coolant', 'COOLANT', 1260, 470, 130, (d) => C.tempText(o, d.coolant)),
                 boostTile(o, 1120, 560, 260),
             );
         }
@@ -284,13 +276,9 @@ module.exports = {
                 gearOverSpeed(680, 296, 560, 124),
                 C.text('speedDigits', 680, 430, 560, 190, (d) => C.speedText(o, d), speedC),
                 C.text('speedUnit', 680, 622, 560, 26, C.speedUnit(o), lbl, { tracking: 0.1 }),
-                C.text('clock', 40, 612, 130, 28, C.clock, white, { align: 0 }),
-                C.text('outside', 180, 612, 150, 28, (d) => C.outsideText(o, d.outside), groundTxt, { align: 0 }),
                 C.text('mode', 1560, 612, 330, 28, C.modeText, groundTxt, { align: 1, tracking: 0.2 }),
             ],
             fuelBlock(o, 40, 280, 280),
-            tempTile('oil', 'OIL', 40, 430, 200, (d) => C.tempText(o, d.oil)),
-            tempTile('coolant', 'COOLANT', 40, 520, 200, (d) => C.tempText(o, d.coolant)),
             boostTile(o, 1670, 480, 220),
         );
     },
