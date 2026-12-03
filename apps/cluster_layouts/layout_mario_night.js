@@ -3,8 +3,8 @@
  * layout_mario_night.js - "Mario Night": a Mario-inspired cluster under a sky that follows the time of day
  * and the weather (shaders.js NIGHT_FS, animated on the cluster's own clock). At night: a deep blue sky full
  * of twinkling stars, big gold power-up stars pulsing and a crescent moon. At dawn and dusk: orange and pink
- * skies, the sun low. By day: a bright blue sky, the sun high, white clouds. When the car's light sensor says
- * dark in daytime (a tunnel, a storm): overcast. In rain: grey skies and falling rain. Green pipes frame a huge
+ * skies, the sun low. By day: a bright blue sky, the sun high, white clouds. (Overcast when the light sensor
+ * says dark by day, and rain, are built but switched off: WEATHER.) Green pipes frame a huge
  * speed, a gold coin bar for the fuel, a star that lights up at the red line and the gear in a gold block.
  * An original design: no Nintendo art, sprites or character images, only shapes and text drawn by the engine.
  *
@@ -38,6 +38,9 @@ const pal = (lookId) => Object.assign({}, BASE, PALETTES[lookId] || PALETTES.com
 /* sunrise and sunset are worked out for this latitude (about London; within ~20 minutes across the UK and
  * northern Europe), with the sun due south at 12:00, or 13:00 in summer time */
 const LATITUDE = 51.5;
+/* the weather (rain, and overcast when the light sensor says dark by day): off, the sky follows the time of
+ * day only (sunrise, day, sunset, night) */
+const WEATHER = false;
 /* the sky's colours, top and bottom: the night's come from the look (BASE / PALETTES) */
 const SKY = {
     day: ['#2a64d8', '#8cc0ff'], dawn: ['#33397f', '#ffa060'], dusk: ['#331a66', '#ff6a4a'],
@@ -66,8 +69,12 @@ let memo = { key: null, v: null };
 function sky(t, d) {
     const now = Date.now();
     const hour = C.isNum(d.skyHour) ? d.skyHour : ((l) => l.h + l.m / 60)(clock.local(now));
-    const rain = C.isNum(d.rain) ? Math.max(0, Math.min(1, d.rain)) : 0;
-    const dark = d.lightNight === true;
+    /* the weather is switched off for now (WEATHER): no rain signal is known on the car yet, and the light
+     * sensor's overcast alone read as rain without its drops. To bring it back, set WEATHER to true. */
+    // const rain = C.isNum(d.rain) ? Math.max(0, Math.min(1, d.rain)) : 0;
+    // const dark = d.lightNight === true;
+    const rain = WEATHER && C.isNum(d.rain) ? Math.max(0, Math.min(1, d.rain)) : 0;
+    const dark = WEATHER && d.lightNight === true;
     const key = [t.skyTop, t.skyBottom, Math.round(hour * 60), r2(rain), dark, new Date(now).getUTCDate()].join();
     if (memo.key === key) return memo.v;
     const st = sunTimes(now);
@@ -198,6 +205,7 @@ module.exports = {
     title: 'Mario Night',
     palette: pal,
     sky,
+    weather: WEATHER,
     gearText: C.gearText,
 
     pieces(o) {

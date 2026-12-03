@@ -133,11 +133,10 @@ change, a few times an hour):
   a crescent moon.
 - **Dawn and dusk:** orange and pink skies, the stars fading, the sun low behind the cloud on the right.
 - **Day:** a bright blue sky, the sun higher, white clouds.
-- **Dark by day** (the car's light sensor, `Vehicle.statusDayNightChangeOver`: a tunnel, a storm): overcast,
-  grey clouds drifting.
-- **Rain:** grey skies and rain falling. *Not wired to the car yet:* the app's **Signals** button has a
-  **Weather and light** page listing this car's wiper and rain sensor signals (from its own catalog); once the
-  right one is known it goes in `app.json` and `shared/data.js` as `d.rain`.
+- **Weather (switched off for now):** overcast when the car's light sensor says dark by day, and rain
+  falling, are built in but off (`WEATHER = false` in `layout_mario_night.js`) until the car's rain signal
+  is known: the app's **Signals** button has a **Weather and light** page listing this car's wiper and rain
+  sensor signals. Then it goes in `app.json` and `shared/data.js` as `d.rain`, and `WEATHER` back on.
 
 Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
 `layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
@@ -147,11 +146,10 @@ sprites or character images, only shapes and text drawn by the cluster's shaders
 
 ![Mario Night](../../docs/mario_night.png)
 ![Mario Night by day](../../docs/mario_night_day.png)
-![Mario Night in the rain](../../docs/mario_night_rain.png)
 
 To see it move without the car: `node tools/preview_live.js --layout mario_night` writes `preview_live.html`;
-open it in a browser: a time slider, a time-lapse through the day, rain and the light sensor to try. Still
-pictures: `node tools/preview.js --layout mario_night --hour 7.5 [--rain 1] [--dark]`.
+open it in a browser: a time slider and a time-lapse through the day. Still pictures:
+`node tools/preview.js --layout mario_night --hour 7.5`.
 
 *(Drawn by `tools/preview.js` from the same shaders the cluster runs; the map is a stand-in for the real one.)*
 

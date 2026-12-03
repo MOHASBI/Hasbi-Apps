@@ -46,7 +46,10 @@ let sunrise = null, sunset = null;
 if (hasSky) {
     const st = layoutMod.sky(layoutMod.palette(a.look), { skyHour: 12 });
     sunrise = st.sunrise; sunset = st.sunset;
+    // rain and the light sensor only when the layout's weather is on
+    const W = layoutMod.weather !== false;
     HOURS.forEach((h, hi) => [0, 1].forEach((rain) => [false, true].forEach((dark) => {
+        if (!W && (rain || dark)) { variants[(hi * 2 + rain) * 2 + (dark ? 1 : 0)] = {}; return; }
         const v = build({ skyHour: h, rain, lightNight: dark ? true : undefined });
         if (v.quads.length !== scene.quads.length) throw new Error('the layout changed its pieces with the sky');
         const diff = {};
@@ -119,8 +122,8 @@ html = html.slice(0, start) + loop + html.slice(end);
 const controls = !hasSky ? '' : `<div id="ctl" style="position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#111c;color:#eee;font:14px system-ui,sans-serif;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
 <label>Time <input id="hour" type="range" min="0" max="${HOURS.length - 1}" value="${HOURS.indexOf(12)}" style="width:320px;vertical-align:middle"> <b id="hourLbl">12:00</b></label>
 <button id="lapse">Play time-lapse</button>
-<label><input id="rain" type="checkbox"> Rain</label>
-<label><input id="dark" type="checkbox"> Light sensor says dark</label>
+<label style="${layoutMod.weather === false ? 'display:none' : ''}"><input id="rain" type="checkbox"> Rain</label>
+<label style="${layoutMod.weather === false ? 'display:none' : ''}"><input id="dark" type="checkbox"> Light sensor says dark</label>
 <span style="opacity:.7">sunrise ${hm(sunrise)} · sunset ${hm(sunset)} today (latitude 51.5°)</span></div>`;
 html = html.replace('<body style="margin:0;background:#000;position:relative">',
     '<body style="margin:0;background:#000">' + controls + '<div id="fit" style="position:relative;width:1920px;height:720px;transform-origin:0 0">')
