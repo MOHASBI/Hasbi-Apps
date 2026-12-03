@@ -82,7 +82,11 @@ text back together. The full logs go to a file on any USB stick plugged into the
 **Background: pure black** (the default; Settings > Background): backgrounds and dial faces black, so the
 KOMBI's black box where its own gear readout sits blends in. *Tinted* is the layouts as designed.
 
-**The dark box right of centre** while a layout is up is the KOMBI's own: the stock gear readout's place,
+**Slot 0x202 (the default in this fork)** makes the dark box below go away: on the car, with the layout
+in 0x202 instead of 0x203, the KOMBI's empty gear box no longer shows (Settings > Advanced: cluster slot;
+needs Cluster renderer 0.3.108 or later; 0x203 is the original behaviour).
+
+**The dark box right of centre** (slot 0x203) while a layout is up is the KOMBI's own: the stock gear readout's place,
 left empty when the panel covers it (the gear letter moves to the bottom bar). The layouts keep their
 readings out of it. The renderer's slot report (Signals, page 2) shows what the KOMBI has up there. A gear letter drawn into the
 box doesn't show on the car (only its top edge peeks out): the box sits above the panel, so nothing an app
