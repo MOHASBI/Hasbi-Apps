@@ -51,9 +51,9 @@ function makeScene(opts) {
     const o = Object.assign({ speedUnit: 'mph', tempUnit: 'f', centre: 'info', redline: 7000, rpmMax: 8000 }, opts.options);
     const engine = startCluster({
         client, log: opts.log || nullLog,
-        layout: () => byId(opts.layout || 'analog_sport'),
+        layout: () => byId(opts.layout || 'mario_night'),
         options: () => o,
-        theme: () => Object.assign({}, byId(opts.layout || 'analog_sport').palette(opts.look || 'comfort'),
+        theme: () => Object.assign({}, byId(opts.layout || 'mario_night').palette(opts.look || 'comfort'),
             opts.black ? { bg: '#000000', bgTop: '#000000', bgBottom: '#000000', face0: '#000000', face1: '#000000' } : {}),
         sweep: () => (opts.sweep === undefined ? false : opts.sweep),
         data: () => data,

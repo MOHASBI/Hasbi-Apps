@@ -140,13 +140,13 @@ LAYOUTS.forEach((L) => check(L.id + ': an update takes well under 5 ms (60 a sec
     s.stop();
 }));
 
-check('start-up sweep: played by the cluster (one animation per needle and band), stopped after', () => {
-    const s = makeScene({ layout: 'analog_sport', data: { speed: 0, rpm: 0 }, sweep: true });
+check('start-up sweep: played by the cluster (one animation per swept band or needle), stopped after', () => {
+    const s = makeScene({ layout: 'mario_night', data: { speed: 0, rpm: 0 }, sweep: true });
     s.engine._tick();
     const anims = s.client.log.filter((m) => m.op === 'animate');
-    assert(anims.length >= 4 && anims.every((a) => a.property === 'uniform' && a.name === 'u_value'));
+    assert(anims.length >= 1 && anims.every((a) => a.property === 'uniform' && a.name === 'u_value'));
     s.stop();
-    assert(s.client.log.filter((m) => m.op === 'stop').length >= 4);
+    assert(s.client.log.filter((m) => m.op === 'stop').length >= anims.length);
 });
 
 check('fail-safe: hidden while the car data is not live, shown again when it is; off when disabled', () => {

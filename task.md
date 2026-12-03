@@ -25,7 +25,7 @@ Transform the Cluster Centre display to match the dashboard style in `cluster_in
 
 ## Preview and verification options
 
-- Layout PNG: `node tools/preview.js --layout digital_dash --look sport --out preview.png`
+- Layout PNG: `node tools/preview.js --layout mario_night --look sport --out preview.png`
 - Centre page PNG: `node tools/preview_centre.js --page temps --out page.png`
 - App behavior with stubbed signals: `node tools/test_app.js`, `node tools/test_centre.js`, or `node kit/tools/test_cluster_info.js`
 - Built-app stub: `node tools/test_built.js` (requires the BMW SDK in `oap-sdk/`).

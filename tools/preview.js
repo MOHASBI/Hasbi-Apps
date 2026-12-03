@@ -4,7 +4,7 @@
  * GLSL ES 1.00 shader compiled and run in WebGL 1 (the same shader language the KOMBI's renderer runs) in
  * headless Chromium, at 1920x720. Fails if a shader does not compile.
  *
- *   node tools/preview.js [--layout analog_sport] [--look comfort|sport|efficient] [--centre info|stock] [--kmh]
+ *   node tools/preview.js [--layout mario_night] [--look comfort|sport|efficient] [--centre info|stock] [--kmh]
  *                         [--black] [--speed 62] [--rpm 3200] [--gear 4] [--stage D] [--mode S] [--oil 96] [--coolant 90]
  *                         [--mcar] [--out preview.png]
  *                         [--hour 7.5] [--rain 1] [--dark]   (Mario Night's sky: the local hour, rain 0..1, the light sensor saying dark)
@@ -25,7 +25,7 @@ void main() {
 }`;
 
 function args(argv) {
-    const a = { layout: 'analog_sport', look: 'comfort', mode: null, centre: 'info', kmh: false, speed: 62, rpm: 3200, gear: 4, stage: 'D', oil: 96, coolant: 90, outside: 9, soc: 64, kw: -12.4, erange: 29, frange: 520, fuel: 55, gearbox: 78, iat: 31, batt: 27, boost: 0.82, split: 62, out: 'preview.png', scale: 1 };
+    const a = { layout: 'mario_night', look: 'comfort', mode: null, centre: 'info', kmh: false, speed: 62, rpm: 3200, gear: 4, stage: 'D', oil: 96, coolant: 90, outside: 9, soc: 64, kw: -12.4, erange: 29, frange: 520, fuel: 55, gearbox: 78, iat: 31, batt: 27, boost: 0.82, split: 62, out: 'preview.png', scale: 1 };
     for (let i = 0; i < argv.length; i++) {
         const k = argv[i].replace(/^--/, '');
         if (k === 'kmh') a.kmh = true;

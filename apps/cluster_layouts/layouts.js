@@ -3,7 +3,7 @@
  * layouts.js - the layouts this app offers, by id. A layout is one file, layout_<id>.js, next to this one
  * (the build ships only top-level .js files); list it here and in app.json's "layout" setting (README.md).
  */
-const LAYOUTS = [require('./layout_analog_sport'), require('./layout_digital_round'), require('./layout_modern_wide'), require('./layout_digital_dash'), require('./layout_freedom'), require('./layout_retro'), require('./layout_track'), require('./layout_mario_loud'), require('./layout_mario_playful'), require('./layout_mario_night')];
+const LAYOUTS = [require('./layout_mario_night')];
 /* with Settings > Frame behind the gear box on: the bezel behind the KOMBI's gear bracket (layout_common.boxBezel),
  * just above the backgrounds. Off (the default, from the car: the frame read as a stray grey box) the box sits on
  * the layout's own black background and its black window disappears into it */
@@ -20,37 +20,6 @@ const { boxBezel, MAP, mCar } = require('./layout_common');
 const M_ON_DIAL = ['rpm', 'rpmUnit', 'rpmArc', 'kwDraw', 'kwRegen', 'kwLbl'];
 const shiftAll = (keys, dy) => keys.reduce((m, k) => { m[k] = { dy }; return m; }, {});
 const M_MOVES = {
-    track: { info: {
-        // the gear card below the boxes, the drive mode above them; the right column's tiles stacked below
-        gearCard: { y: 432, h: 208 }, gear: { y: 438, h: 140 }, rpm: { y: 580, h: 34 }, rpmLbl: { y: 618, h: 16 }, mode: { y: 226, h: 26 },
-        boostCard: { y: 432, h: 100 }, boostLbl: { y: 442 }, boost: { y: 466, h: 55 },
-        powerCard: { y: 542, h: 100 }, powerLbl: { y: 552 }, power: { y: 576, h: 55 },
-    } },
-    modern_wide: {
-        // the centre column's readings under the boxes (the charge bar left out: no room), the gear below the right box
-        info: { fuel: { y: 432 }, fuelLbl: { y: 482 }, elec: { y: 432 }, elecLbl: { y: 482 }, soc: { y: 508 }, socLbl: { y: 549 }, kw: { y: 508 }, kwLbl: { y: 549 },
-            oil: { y: 578, h: 36 }, oilLbl: { y: 619, h: 18 }, coolant: { y: 578, h: 36 }, coolantLbl: { y: 619, h: 18 },
-            gear: { y: 432, h: 120 }, rpmDigits: { y: 556 }, '-soc': 'band' },
-        stock: { gear: { y: 432, h: 120 }, rpmDigits: { y: 556 } },
-    },
-    freedom: {
-        // the speed to the left (where the gear was), the gear to the right under the banner
-        info: { speedDigits: { x: 150, y: 186, w: 300, h: 150 }, speedUnit: { x: 150, y: 338, w: 300, h: 22 }, clock: { y: 376 }, outside: { y: 376 },
-            gear: { x: 1680, y: 268, w: 220, h: 140 } },
-        stock: { gear: { x: 1680, y: 268, w: 220, h: 140 } },
-    },
-    digital_dash: {
-        // with the stock centre: the left column a little narrower, the right column's last two below the box
-        stock: Object.assign(shiftAll(['oil', 'coolant', 'gearbox'].reduce((a, id) => a.concat(['c_' + id + 'V', 'c_' + id + 'L']), []), 0),
-            ['oil', 'coolant', 'gearbox'].reduce((m, id) => { m['c_' + id + 'V'] = { w: 290 }; m['c_' + id + 'L'] = { w: 290 }; return m; }, {}),
-            shiftAll(['c_railI', 'c_railV', 'c_railL', 'c_battI', 'c_battV', 'c_battL'], 110), shiftAll(['c_boostI', 'c_boostV', 'c_boostL'], 110)),
-    },
-    // the display between the dials narrowed clear of the left box
-    analog_sport: { info: { lcd: { squeeze: [584, 186] } } },
-    digital_round: { info: { card: { squeeze: [584, 186] } } },
-    retro: { info: { coolantDial: { dx: -32 } } },
-    // the huge speed in the middle moved below the boxes (its unit with it)
-    mario_loud: { info: { speedDigits: { y: 430, h: 190 }, speedUnit: { y: 622, h: 26 } } },
     // the gear over the speed moved left of the boxes
     mario_night: { info: { gear: { x: 420, w: 340 } } },
 };

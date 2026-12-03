@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.14.8",
+  "version": "0.15.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -184,44 +184,8 @@
       "key": "layout",
       "label": "Layout",
       "type": "choice",
-      "default": "analog_sport",
+      "default": "mario_night",
       "options": [
-        [
-          "analog_sport",
-          "Analog sport"
-        ],
-        [
-          "digital_round",
-          "Digital round"
-        ],
-        [
-          "modern_wide",
-          "Modern wide"
-        ],
-        [
-          "digital_dash",
-          "Digital dash"
-        ],
-        [
-          "freedom",
-          "Freedom"
-        ],
-        [
-          "retro",
-          "Retro"
-        ],
-        [
-          "track",
-          "Track"
-        ],
-        [
-          "mario_loud",
-          "Mario Loud"
-        ],
-        [
-          "mario_playful",
-          "Mario Playful"
-        ],
         [
           "mario_night",
           "Mario Night"

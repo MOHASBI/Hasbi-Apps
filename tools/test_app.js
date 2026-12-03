@@ -65,10 +65,10 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
     handlers.statusEngineTemperature({ temperatureEngineDrive: 90 + 48, temperatureEngineOilDrive: 100 + 48 });
     handlers.ExteriorTemperature({ temperatureExterior: (9 + 40) * 2 });
     await sleep(1500);
-    check('the readings reach the cluster: needles and texts', () => {
-        const dial = (max) => eng()._pieces().find((p) => p.kind === 'dial' && p.params.u_scale[0] === max);
-        assert(Math.abs(dial(160).value - 50) < 0.5, 'speed ' + dial(160).value);
-        assert(Math.abs(dial(8).value - 2.5) < 0.02, 'rpm ' + dial(8).value);
+    check('the readings reach the cluster: the rev bar and texts', () => {
+        // Mario Night: the rev bar's share of the scale (2500 of 8000 rpm), the speed and the gear as text
+        const bar = eng()._pieces().find((p) => p.key === 'rpmBar');
+        assert(Math.abs(bar.value - 2.5 / 8) < 0.01, 'rpm ' + bar.value);
         const texts = eng()._pieces().filter((p) => p.text !== null).map((p) => p.text);
         ['D3', '50'].forEach((t) => assert(texts.indexOf(t) >= 0, t + ' in ' + JSON.stringify(texts)));
     });
@@ -77,18 +77,19 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
         ctx.settings.set('look', 'sport');
         assert(client.log.length > 0 && client.log.every((m) => m.op === 'uniform'));
     });
-    check('km/h: the layout is made again with the km/h scale', () => {
+    check('km/h: the layout is made again in km/h', () => {
         ctx.settings.set('speedUnit', 'kmh');
-        const dial = eng()._pieces().find((p) => p.kind === 'dial');
-        assert.strictEqual(dial.params.u_scale[0], 260);
+        const texts = eng()._pieces().filter((p) => p.text !== null).map((p) => p.text);
+        assert(texts.indexOf('km/h') >= 0, JSON.stringify(texts));
+    });
+    await sleep(200);
+    check('the speed in km/h (50 mph -> 80)', () => {
+        const texts = eng()._pieces().filter((p) => p.text !== null).map((p) => p.text);
+        assert(texts.indexOf('80') >= 0, JSON.stringify(texts));
     });
     await sleep(200);
     check('the page draws', () => assert(pages > 0));
     check('warnings only for what this machine lacks (no catalog, no diagnostic link)', () => assert(warns.some((w) => /catalog not readable/.test(w)) && warns.every((w) => /catalog not readable|TASU/.test(w)), JSON.stringify(warns)));
-    check('outside temperature read (9 °C -> 48 °F on the layouts)', () => {
-        const texts = eng()._pieces().filter((p) => p.text !== null).map((p) => p.text);
-        assert(texts.some((x) => /^48°/.test(x)), JSON.stringify(texts));
-    });
     console.log(ok + ' passed');
     process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

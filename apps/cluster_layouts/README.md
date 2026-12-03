@@ -3,125 +3,9 @@
 *Part of [iDrive 7 cluster apps](../../README.md), with Cluster Info and [Cluster Centre](../cluster_centre/README.md).*
 
 Custom layouts for the whole instrument cluster of a BMW with iDrive 7 (MGU), **drawn by the cluster
-itself**. Ten original layouts (Analog sport, Digital round, Modern wide, Digital dash, Freedom, Retro,
-Track, Mario Loud, Mario Playful and Mario Night), each in comfort, sport and efficient colours (following the
-selector's S / M programme, or chosen), each with three centres: the **readings**, the **map** (Waze or
+itself**. In this fork: one layout, **Mario Night**, in comfort, sport and efficient colours (following the
+selector's S / M programme, or chosen), with three centres: the **readings**, the **map** (Waze or
 the stock map shows in the middle), or the **stock** centre content.
-
-### Analog sport
-
-Deep analog dials with satin metal bezels and warm backlit markings, coolant and oil dials set into them, and a
-slim display with the time, outside temperature, gear, digital speed, fuel and electric range and the
-battery's charge.
-
-![Analog sport](../../docs/analog_sport.png)
-
-| Sport colours (S on the selector) | Map in the centre |
-|---|---|
-| ![](../../docs/analog_sport_sport.png) | ![](../../docs/analog_sport_map.png) |
-
-### Digital round
-
-Round dials drawn as a display, a lit arc running to each needle, the fuel range in the speedometer and the
-electric range and charge in the rev counter, and a card with the P R N D row, gear, speed and oil and
-coolant arcs.
-
-![Digital round](../../docs/digital_round.png)
-
-| Efficient colours | Map in the centre |
-|---|---|
-| ![](../../docs/digital_round_efficient.png) | ![](../../docs/digital_round_map.png) |
-
-### Modern wide
-
-No round dials: segmented arcs frame the cluster, the speed and the gear stand large inside them, and the
-centre holds the time, outside temperature, drive mode, ranges, charge, power and temperatures.
-
-![Modern wide](../../docs/modern_wide.png)
-
-| Sport colours | Map in the centre |
-|---|---|
-| ![](../../docs/modern_wide_sport.png) | ![](../../docs/modern_wide_map.png) |
-
-### Digital dash
-
-No dials at all, as much as the car tells: the engine speed as a long segmented bar under the camera's cowl,
-the drive mode and engine on / off at its right end, the speed and battery power (charging or drawing) on the
-left, the gear beside the KOMBI's dark box and the charge and ranges below it on the right, and six tiles in
-the middle (oil, coolant, gearbox oil, intake air, the battery's temperature, boost; boost reads `--` with
-the engine off), each with a trend line of its last two minutes and a bar that turns red where it is too
-hot. Time, outside and the xDrive split along the bottom of the side columns. With the map in the centre the
-tiles become a strip under it. 60 pieces: within the 64 layers the renderer gives an app.
-
-Every layout keeps its readings off what the glass hides (from photos of a G05): the slanted top
-corners, the camera's cowl over the top middle (to y 128), the KOMBI's dark box right of centre and its
-small eDrive box at the top right (`layout_common.js`; `tools/clearance.js` checks every layout, and
-`tools/test_engine.js` asserts it).
-
-![Digital dash](../../docs/digital_dash.png)
-
-| Sport colours | Map in the centre |
-|---|---|
-| ![](../../docs/digital_dash_sport.png) | ![](../../docs/digital_dash_map.png) |
-
-### Freedom
-
-Over the top and American: the stars and stripes wave behind everything, bald eagles fly across and
-fireworks go off in red, white and blue, all drawn and moved by the cluster itself (`shaders.js`: `FLAG_FS`,
-`EAGLE_FS`, `FIREWORKS_FS`, on the renderer's clock, so nothing is sent to animate them). Over it: a huge speed
-inside a red-to-blue tach arc, the gear, the drive mode under a FREEDOM banner, a gold-edged plaque of readings
-along the bottom, and the battery power (or engine torque) with the xDrive split right of the KOMBI's bracket.
-
-![Freedom](../../docs/freedom.png)
-
-### Retro
-
-A tribute to the round-dial clusters of the 1980s and 90s: matte black faces with a thin dark rim, numerals
-and ticks lit orange the way those clusters glowed at night, long slim red-orange needles over black hub caps.
-A fuel gauge is set into the speedometer (the reserve in red), an economy gauge into the tach (the battery's
-power on a plug-in hybrid, recuperation left of the top; boost with Vehicle: ICE), a small coolant gauge sits
-between the dials over an amber LCD with the gear, the speed and the drive mode, and the ranges and the charge
-are right of the KOMBI's box. With the engine off the tach's legend reads the battery's power. Comfort colours
-are the classic orange, Sport a deeper red-orange, Efficient white daytime markings. An original design: no
-maker's marks or names.
-
-![Retro](../../docs/retro.png)
-
-| Sport colours (engine off) | Efficient colours |
-|---|---|
-| ![](../../docs/retro_sport.png) | ![](../../docs/retro_efficient.png) |
-
-### Track
-
-A motorsport data display: a row of shift lights (green, yellow, then red, all flashing red 300 rpm before
-the red line) over a segmented rpm bar, a huge gear with the engine speed in the middle, tiles for oil,
-coolant, boost and battery power either side of it (timing and torque with Vehicle: ICE), the speed large on
-the left with a **0-60 timer** (it times every run from a stop to 60 mph, or 0-100 km/h, and keeps the best of
-the drive) and the drive's peak power (or boost), and the ranges and charge right of the KOMBI's box.
-
-![Track](../../docs/track.png)
-
-| Sport colours at the shift point |
-|---|
-| ![](../../docs/track_sport.png) |
-
-### Mario Loud
-
-Maximum bold, Mario-inspired: a chunky pixel-block strip in red and blue across the top, blocky shift
-lights over a segmented rev bar, and a huge speed front and centre, with the gear in a red block, a gold
-fuel bar and the oil and coolant temperatures down the left. An original design: no Nintendo art, sprites
-or character images, only block shapes and text.
-
-![Mario Loud](../../docs/mario_loud.png)
-
-### Mario Playful
-
-Fun and decorative, Mario-inspired: a pixel sky with blocky clouds over a dark panel, green pipes framing
-a huge speed, a gold coin bar for the fuel, a star that lights up gold at the red line, and the gear in a
-gold block with a ? in the corner. An original design: no Nintendo art, sprites or character images, only
-block shapes and text.
-
-![Mario Playful](../../docs/mario_playful.png)
 
 ### Mario Night
 
@@ -145,9 +29,9 @@ design) is frozen on some cars.
 
 Sunrise and sunset are worked out from the date for latitude 51.5° (about London; `LATITUDE` in
 `layout_mario_night.js`), with Settings > Time zone's daylight saving. The sport colours turn the night to a
-red-purple dusk, efficient to a teal night. (The green pipes round the speed and the green ground strips are off for now: `PIPES`, `GROUND` in
-`layout_mario_night.js`.) A huge speed, with the gold coin fuel bar, a gold
-star that lights up at the red line and the gear in a gold block. An original design: no Nintendo art,
+red-purple dusk, efficient to a teal night. On it: the gear as text over a huge speed, the shift lights and rev bar with a gold star that lights up
+at the red line, the fuel with its gold coin bar, and the drive mode at the top centre. (The green pipes and
+ground strips are off: `PIPES`, `GROUND` in `layout_mario_night.js`.) An original design: no Nintendo art,
 sprites or character images, only shapes and text drawn by the cluster's shaders.
 
 ![Mario Night](../../docs/mario_night.png)
@@ -288,6 +172,10 @@ the KOMBI carries about 11.5 MB/s for everything, including the HMI's own conten
   above and below the map. Check these parked before driving with it, and switch it off if anything is hidden.
 
 ## Writing a layout
+
+The other layouts the original repo had were taken out of this fork, to make room for new ones; they
+are in its history (and in [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info)).
+
 
 The renderer side both apps use (engine, shaders, glyph atlas, render client, providers, signal finder) lives
 in `shared/`; edit it there and run `node tools/sync_shared.js` (each app ships its own copy).
