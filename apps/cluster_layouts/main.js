@@ -21,7 +21,7 @@ const clock = require('./clock');
 const mgu = require('./kit/mgu');
 const { ClusterRender } = require('./cluster_render_client');
 const { startCluster, STALE_MS } = require('./engine');
-const { byId } = require('./layouts');
+const { byId, LAYOUTS } = require('./layouts');
 const { lookNow } = require('./themes');
 const { startData } = require('./data');
 const presence = require('./presence');
@@ -170,6 +170,12 @@ mgu.run({
         const pages = () => 4 + Math.ceil(found.list.length / SIGNALS_PER_PAGE);
 
         ui.onClick('BTN_SHOW', () => { settings.set('show', showing() ? 'off' : 'on'); return render(); });
+        // Next theme: the layouts in turn, from the app's own page (no trip to Settings); the setting follows
+        ui.onClick('BTN_THEME', () => {
+            const ids = LAYOUTS.map((L) => L.id), i = ids.indexOf(settings.get('layout'));
+            settings.set('layout', ids[(i + 1) % ids.length]);
+            return render();
+        });
         ui.onClick('BTN_SIGNALS', () => { logView = null; page = (page + 1) % Math.max(1, pages()); return render(); });
 
         /* ---------- Logs: what's needed to find a problem, as QR codes to photograph and as a file on a USB stick ---------- */
@@ -288,6 +294,7 @@ mgu.run({
             const spd = isNum(d.speed) ? Math.round(o.speedUnit === 'kmh' ? d.speed : d.speed / 1.609344) + ' ' + (o.speedUnit === 'kmh' ? 'km/h' : 'mph') : '--';
             const tmp = (c) => (isNum(c) ? Math.round(o.tempUnit === 'c' ? c : c * 9 / 5 + 32) + '°' : '--');
             const lines = [
+                ['Theme', layout.title + (LAYOUTS.length > 1 ? '   ·   ' + LAYOUTS.length + ' themes: press Next theme to change' : '   (the only one so far: Next theme cycles through them once there are more)')],
                 ['On the cluster', !showing() ? 'Off - the stock cluster shows (press Show on the cluster)'
                     : st.shown ? 'Showing: ' + layout.title + ', ' + look() + ' colours' : 'Waiting for live car data'],
                 ['Cluster renderer', st.renderer + '   ·   panel: ' + st.target + '   ·   ' + st.layers + ' layers' + (st.refused ? '   ·   refused: ' + st.refused : '')],

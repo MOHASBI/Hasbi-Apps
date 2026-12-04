@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -82,6 +82,10 @@
         [
           "BTN_SHOW",
           "Show on the cluster"
+        ],
+        [
+          "BTN_THEME",
+          "Next theme"
         ],
         [
           "BTN_SIGNALS",
@@ -356,7 +360,7 @@
       "key": "tempUnit",
       "label": "Temperature unit",
       "type": "choice",
-      "default": "f",
+      "default": "c",
       "options": [
         [
           "f",

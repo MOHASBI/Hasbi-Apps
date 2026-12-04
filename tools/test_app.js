@@ -96,6 +96,8 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
         assert(e.length === 1 && e[0].opts.target === 'map' && e[0].opts.contend && e[0].opts.visible === true, JSON.stringify(e.map((l) => l.opts)));
     });
     ctx.settings.set('boxCover', 'off');
+    await clicks.BTN_THEME();
+    check('Next theme: the layout setting moves to the next theme (with one, stays on it)', () => assert(S.layout === 'mario_night', S.layout));
     check('the page draws', () => assert(pages > 0));
     check('warnings only for what this machine lacks (no catalog, no diagnostic link)', () => assert(warns.some((w) => /catalog not readable/.test(w)) && warns.every((w) => /catalog not readable|TASU/.test(w)), JSON.stringify(warns)));
     console.log(ok + ' passed');
