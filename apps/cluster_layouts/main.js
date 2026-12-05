@@ -97,6 +97,8 @@ mgu.run({
             // renderer's looping clock, which does not play on every car (stars, flag and shift lights frozen)
             timeFps: () => (settings.get('animClock') === 'loop' ? 0 : 30),   // the renderer's own tick (fps 30): 20 a second stepped unevenly
             target: SLOTS[settings.get('clusterSlot')] || 'panel',
+            // Settings > Bottom strip: the layout ends at y 646 so the car's own strip shows (no black boxes), unless covered
+            stripY: () => (settings.get('bottomStrip') === 'layout' ? null : 646),
             onFresh: D.onFresh,
         });
         let cluster = start();
@@ -145,7 +147,7 @@ mgu.run({
             if (k === 'boxCover') { cover.stop(); cover = startCover(); return; }
             if (k === 'look' || k === 'background') { cover.recolour(); return cluster.recolour(); }
             if (k === 'layout') layout = byId(settings.get('layout'));
-            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock'].indexOf(k) >= 0) cluster.rebuild();
+            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock', 'bottomStrip'].indexOf(k) >= 0) cluster.rebuild();
         });
 
         /* ---------- the car's range and charge signals, from its own catalog ---------- */

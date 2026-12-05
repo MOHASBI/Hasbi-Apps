@@ -89,6 +89,14 @@ box doesn't show on the car (only its top edge peeks out): the box sits above th
 draws can fill it. By default the layouts leave plain black round it, so the box's black window
 disappears into the background; Settings > Frame behind the gear box puts a grey frame round it instead.
 
+### The bottom strip
+
+By default the layout ends at y 646, so the car's own bottom strip (gear, drive mode, ranges, clock)
+shows below it, behind a thin black band. Some cars put black boxes on the cluster when a layout
+covers that strip; ALMSTRA/idv7lol and idrive-apps #199 found that a layout ending there leaves none.
+**Settings > Bottom strip > Covered by the layout** draws the layout full screen again, as before 0.19.0.
+If boxes were already showing, restart the head unit (hold the volume knob about 30 s) to clear them.
+
 ### The gear box (test)
 
 The KOMBI's dark box may be stock content in a slot of its own: Signals page 2 on one car showed head unit

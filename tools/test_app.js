@@ -87,6 +87,17 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
         const texts = eng()._pieces().filter((p) => p.text !== null).map((p) => p.text);
         assert(texts.indexOf('80') >= 0, JSON.stringify(texts));
     });
+    check('bottom strip: the car\'s own by default, nothing drawn below y 646 but the black band', () => {
+        const ps = eng()._pieces();
+        assert(ps.every((s) => s.y + s.h <= 646 || /^_strip/.test(s.key)) && ps.filter((s) => /^_strip/.test(s.key)).length === 3, JSON.stringify(ps.map((s) => [s.key, s.y, s.h])));
+    });
+    ctx.settings.set('bottomStrip', 'layout');
+    await sleep(200);
+    check('bottom strip covered: the sky reaches y 720 again, no band', () => {
+        const ps = eng()._pieces();
+        assert(ps.some((s) => s.y + s.h === 720) && !ps.some((s) => /^_strip/.test(s.key)), JSON.stringify(ps.map((s) => [s.key, s.y, s.h])));
+    });
+    ctx.settings.set('bottomStrip', 'car');
     await sleep(200);
     check('gear-box cover off by default: nothing on the map target', () => assert(Array.from(cover.layers.values()).filter((l) => l.kind === 'effect').length === 0));
     ctx.settings.set('boxCover', 'on');

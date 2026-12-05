@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -301,6 +301,22 @@
         [
           "0x202",
           "0x202 (test only: the layout does not show on some cars)"
+        ]
+      ]
+    },
+    {
+      "key": "bottomStrip",
+      "label": "Bottom strip",
+      "type": "choice",
+      "default": "car",
+      "options": [
+        [
+          "car",
+          "The car's own (layout ends above it, may stop the black box)"
+        ],
+        [
+          "layout",
+          "Covered by the layout (full screen, as before)"
         ]
       ]
     },

@@ -65,6 +65,7 @@ const LIVE_GRACE_MS = 1500;                 // a trend line's samples
  *   a car whose renderer does not play the looping clock (everything clock-driven frozen)
  *   opts.font() the glyph family ('bold' default, 'light'; font.js), opts.target ('panel' default, 'map', 'hud'), opts.contend (take the slot over from the stock HMI), opts.z
  *   (added to every layer's z: above another client's layers on the same target)
+ *   opts.stripY() (optional) the y the layout ends at so the cluster's own bottom strip shows, or null to draw it whole
  *   opts.helper (optional) a second cluster beside the app's main one (not the tests' startCluster.last)
  */
 function startCluster(opts) {
@@ -106,7 +107,24 @@ function startCluster(opts) {
     /* The free/open-source credit is shown on each app's own screen (the head unit menu), not drawn on the
      * cluster glass, so no mark is woven into the layouts or the centre pages here. Any stray _credit a layout
      * might carry is dropped so nothing lands on the cluster. */
-    const withCredit = (list) => (list || []).filter((x) => x.key !== '_credit');
+    /* Settings > Bottom strip: with opts.stripY() a number the layout ends there, so the cluster's own bottom strip
+     * (gear, drive mode, ranges, clock) shows below it; a KOMBI that finds that strip covered can put black boxes
+     * on the cluster (ALMSTRA/idv7lol, idrive-apps #199). A short piece reaching past it moves up whole, a tall
+     * one (the sky) is cut short, one wholly below goes; a black band hides the factory dials' lower edges, 12 px
+     * over the strip's drive mode and gear (x 1196-1424) and 16 px elsewhere. */
+    const STRIP_BAND = (y) => [[0, 1196, 16], [1196, 1424, 12], [1424, 1920, 16]].map((b, i) => ({
+        key: '_strip' + i, kind: 'flat', z: 60, x: b[0], y, w: b[1] - b[0], h: b[2], colors: () => ({ color: ['#000000', 1] }) }));
+    const fitStrip = (list) => {
+        const y = opts.stripY ? opts.stripY() : null;
+        if (typeof y !== 'number') return list;
+        const out = [];
+        list.forEach((s) => {
+            if (s.y + s.h <= y) out.push(s);
+            else if (s.y < y) out.push(s.h <= 80 ? Object.assign({}, s, { y: y - s.h }) : Object.assign({}, s, { h: y - s.y }));
+        });
+        return out.concat(STRIP_BAND(y));
+    };
+    const withCredit = (list) => fitStrip((list || []).filter((x) => x.key !== '_credit'));
 
     const fam = () => (opts.font ? opts.font() : 'bold');
     const fontCells = () => { const a = font.atlas(fam()); return [a.cols, a.aspect, a.rows]; };
