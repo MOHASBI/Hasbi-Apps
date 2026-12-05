@@ -15,7 +15,9 @@ fs.readdirSync(path.join(ROOT, 'apps')).forEach((a) => {
     const f = path.join(ROOT, 'apps', a, 'app.json');
     if (!fs.existsSync(f)) return;
     const sig = JSON.parse(fs.readFileSync(f, 'utf8')).signals || {};
-    Object.keys(sig).forEach((iface) => Object.keys(sig[iface]).forEach((k) => {
+    // "*": every field of the interface, as the install generates it (BMW's MediaPlayer for the lyrics, as Car Lyrics
+    // declares it: arefahmad/idrive7-apps)
+    Object.keys(sig).filter((iface) => sig[iface] !== '*').forEach((iface) => Object.keys(sig[iface]).forEach((k) => {
         if (k[0] === '_') return;
         const ok = known[iface] && known[iface][k];
         if (!ok) bad.push(a + ': ' + iface + ' ' + k + ' is in no installed app (check it in the car\'s catalog)');

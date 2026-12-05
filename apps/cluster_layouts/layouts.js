@@ -49,10 +49,43 @@ function mMoves(L, o, list) {
     return out;
 }
 
+/*
+ * Settings > Lyrics (lyrics.js): two lines along the bottom of the full-screen layouts, under the speed: the line
+ * being sung and the next one dimmer (a line too long for one row runs over both); the song and artist when it
+ * has no synced lyrics; nothing when nothing plays. The speed's unit makes room for them. In the theme's own
+ * font, its text colour with an outline (a layout's lyricStyle(t, d) to change that).
+ */
+const LYR = { x: 430, w: 1060, y1: 582, h1: 32, y2: 616, h2: 26 };
+const MAXG = 32;
+function lyricRows() {
+    const l = require('./lyrics').lines();
+    if (l.state === 'idle') return ['', ''];
+    if (l.state !== 'synced') return [l.title.slice(0, MAXG), l.artist.slice(0, MAXG)];
+    const now = l.now;
+    if (now.length <= MAXG) return [now, l.next.length <= MAXG ? l.next : l.next.slice(0, MAXG - 3).replace(/\s+\S*$/, '') + '...'];
+    // too long for a row: split at the space nearest the middle, over both rows
+    let cut = now.lastIndexOf(' ', Math.ceil(now.length / 2));
+    if (cut < 0 || now.length - cut - 1 > MAXG) cut = now.indexOf(' ', Math.floor(now.length / 2));
+    if (cut < 0) cut = MAXG;
+    return [now.slice(0, cut).trim().slice(0, MAXG), now.slice(cut).trim().slice(0, MAXG)];
+}
+let rowsMemo = { at: 0, v: ['', ''] };
+const rows = () => { const n = Date.now(); if (n - rowsMemo.at > 40) rowsMemo = { at: n, v: lyricRows() }; return rowsMemo.v; };
+function lyricPieces(L) {
+    const { fxText } = require('./layout_fx');
+    const style = (a) => (t, d) => Object.assign({ fill: t.text || '#ffffff', line: [t.ink || '#000000', 0.9], glow: [t.glow || '#000000', 0.25] },
+        L.lyricStyle ? L.lyricStyle(t, d) : {}, { alpha: a });
+    return [
+        fxText('lyric1', LYR.x, LYR.y1, LYR.w, LYR.h1, () => rows()[0], style(1), { outline: 0.1 }),
+        fxText('lyric2', LYR.x, LYR.y2, LYR.w, LYR.h2, () => rows()[1], style(0.7), { outline: 0.1 }),
+    ];
+}
+
 LAYOUTS.forEach((L) => {
     const own = L.pieces;
     L.pieces = (o) => {
         let list = (own(o) || []).slice();
+        if (o && o.lyrics && (o.centre || 'info') === 'info') list = list.filter((p) => p.key !== 'speedUnit').concat(lyricPieces(L));
         if (mCar(o)) list = mMoves(L, o, list);
         if (!o || o.boxBezel !== true) return list;
         let i = 0;

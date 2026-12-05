@@ -26,3 +26,9 @@ Project Authors, https://github.com/googlefonts/bangers) and Teko (Copyright 202
 https://www.github.com/googlefonts/teko) and Anton (Copyright 2020 The Anton Project Authors,
 https://github.com/googlefonts/AntonFont.git), each used under the SIL Open Font License 1.1, whose full texts are
 in `apps/cluster_layouts/NOTICE_FONTS`. The atlases are named by their use, not the faces' names.
+
+## Car Lyrics (the lyrics' now-playing fields and uplink resolver)
+
+`apps/cluster_layouts/lyrics.js` adapts parts of Car Lyrics (arefahmad/idrive7-apps, `apps/aref_carlyrics`,
+`kit/runtime/uplink.js`), MIT License, Copyright (c) 2026 Aref: the permission notice applies to those parts.
+Lyrics are fetched from LRCLIB (https://lrclib.net) at run time; none are stored in this repository.

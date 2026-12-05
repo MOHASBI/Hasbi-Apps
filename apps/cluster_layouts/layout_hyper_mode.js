@@ -72,6 +72,7 @@ module.exports = {
     font: 'comic',
     palette: pal,
     gearText: C.gearText,
+    lyricStyle: (t) => ({ fill: t.ink, line: ['#ffffff', 1], glow: ['#ffffff', 0.4] }),
 
     pieces(o) {
         const kit = kitFor(o);

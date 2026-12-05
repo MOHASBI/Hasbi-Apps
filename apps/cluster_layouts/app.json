@@ -2,12 +2,14 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
   "iconGlyph": "gauge",
+  "internet": true,
   "signals": {
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": "*",
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
       "statusEngineTemperature": "rs",
@@ -319,6 +321,12 @@
           "0x202 (test only: the layout does not show on some cars)"
         ]
       ]
+    },
+    {
+      "key": "lyrics",
+      "label": "Lyrics on the cluster (CarPlay or Bluetooth music; needs the Store's internet)",
+      "type": "bool",
+      "default": false
     },
     {
       "key": "bottomStrip",

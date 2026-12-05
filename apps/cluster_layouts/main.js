@@ -65,7 +65,11 @@ mgu.run({
             cluster: settings.get('cluster') === 'm' ? 'm' : 'standard',   // an M car's KOMBI: its two boxes in the middle (layouts.js)
             boxBezel: settings.get('boxBezel') === 'on',   // (off: the box sits on the plain background)
             vehicle: D.vehicle().vehicle,      // set, or found from the car (Auto)
+            lyrics: settings.get('lyrics') === true,   // Settings > Lyrics: two lines of the song on the cluster (layouts.js)
         });
+        // Settings > Lyrics: the car's media player watched (read only) from the first time it is on (lyrics.js)
+        const lyricsNow = () => { if (settings.get('lyrics') === true) require('./lyrics').start(ctx.signals, ctx.dataDir, log); };
+        lyricsNow();
         /** Live: demo data on, or the car's signals answer (a parked car sends nothing new for minutes, so a
          * provider that is there counts), or a value came in the last STALE_MS. */
         const live = () => {
@@ -145,10 +149,11 @@ mgu.run({
         }, 500);
         settings.onChange((k) => {
             if (k === 'clusterSlot') { cluster.stop(); cluster = start(); return; }
+            if (k === 'lyrics') lyricsNow();
             if (k === 'boxCover') { cover.stop(); cover = startCover(); return; }
             if (k === 'look' || k === 'background') { cover.recolour(); return cluster.recolour(); }
             if (k === 'layout') layout = byId(settings.get('layout'));
-            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock', 'bottomStrip'].indexOf(k) >= 0) cluster.rebuild();
+            if (['layout', 'centre', 'speedUnit', 'tempUnit', 'redline', 'rpmMax', 'boxClear', 'boxBezel', 'cluster', 'vehicle', 'tankLitres', 'batteryReads', 'animClock', 'bottomStrip', 'lyrics'].indexOf(k) >= 0) cluster.rebuild();
         });
 
         /* ---------- the car's range and charge signals, from its own catalog ---------- */

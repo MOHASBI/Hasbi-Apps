@@ -85,6 +85,20 @@ blue morning in efficient. Original: no game's name, logo, characters or artwork
 
 ![Sunset Heat](../../docs/sunset_heat.png)
 
+### Lyrics
+
+**Settings > Lyrics on the cluster** (off by default): the song your phone is playing over CarPlay or
+Bluetooth, its lyrics along the bottom of the cluster under the speed, the line being sung and the next one
+dimmer, in the theme's own font. Songs without synced lyrics show their title and artist instead. Only with
+the readings in the centre (not the map or stock centre).
+
+It works as G's Music and Car Lyrics do: the car's own media player tells apps what it plays and where in
+the song it is (BMW's `MediaPlayer`, read only), and the lyrics come from [LRCLIB](https://lrclib.net), a
+free, open database, over the MGU Store's internet uplink (Wi-Fi or a phone hotspot). `lyrics.js` adapts the
+now-playing fields and uplink resolver of arefahmad's Car Lyrics (MIT License, Copyright (c) 2026 Aref).
+Lyrics in letters the cluster's fonts don't have (accents are dropped; Cyrillic, Korean and the like) are
+left out. `node tools/preview.js --lyrics` shows a made-up song.
+
 **Changing theme:** press **Next theme** in the app's bar (or Settings > Layout). Each theme has its own font,
 sent to the cluster once when you switch (about 340 KB).
 

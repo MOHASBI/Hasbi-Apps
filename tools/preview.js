@@ -8,6 +8,7 @@
  *                         [--black] [--speed 62] [--rpm 3200] [--gear 4] [--stage D] [--mode S] [--oil 96] [--coolant 90]
  *                         [--mcar] [--out preview.png]
  *                         [--hour 7.5] [--rain 1] [--dark]   (Mario Night's sky: the local hour, rain 0..1, the light sensor saying dark)
+ * --lyrics: Settings > Lyrics on, with a made-up song playing (its lines made up too)
  * --mcar: Settings > Cluster M car, with the M KOMBI's two dark boxes drawn over the layout as on the car
  */
 const fs = require('fs');
@@ -31,6 +32,7 @@ function args(argv) {
         if (k === 'kmh') a.kmh = true;
         else if (k === 'black') a.black = true;
         else if (k === 'mcar') a.mcar = true;
+        else if (k === 'lyrics') a.lyrics = true;
         else if (k === 'engine') a.engine = true;
         else if (k === 'dark') a.dark = true;
         else a[k] = isNaN(Number(argv[i + 1])) ? argv[++i] : Number(argv[++i]);
@@ -111,7 +113,15 @@ async function render(scene, out, mapWindow, over) {
 
 if (require.main === module) {
     const a = args(process.argv.slice(2));
-    const s = makeScene({ layout: a.layout, look: a.look, black: !!a.black, options: { centre: a.centre, speedUnit: a.kmh ? 'kmh' : 'mph', vehicle: a.engine ? 'ice' : 'phev', cluster: a.mcar ? 'm' : 'standard' },
+    if (a.lyrics) {
+        // a made-up song, its lyrics as LRCLIB would give them, playing 12 s in
+        const LY = require('../apps/cluster_layouts/lyrics');
+        LY._put('CarPlayMedia', 'currentItemMetadata', [{ key: 'TITLE', value: { stringValue: 'Neon Highway' } }, { key: 'ARTIST', value: { stringValue: 'The Night Drivers' } }]);
+        LY._put('CarPlayMedia', 'playerState', 'PLAYER_STATE_PLAY');
+        LY._put('CarPlayMedia', 'currentItemTime', { elapsed: 12000, total: 200000 });
+        LY._cache.set('Neon Highway|The Night Drivers', { state: 'synced', at: Date.now(), lines: LY.parseLrc('[00:08.00]Windows down and the city lights\n[00:11.50]We keep on driving through the night\n[00:15.00]Nothing but the open road') });
+    }
+    const s = makeScene({ layout: a.layout, look: a.look, black: !!a.black, options: { centre: a.centre, speedUnit: a.kmh ? 'kmh' : 'mph', vehicle: a.engine ? 'ice' : 'phev', cluster: a.mcar ? 'm' : 'standard', lyrics: !!a.lyrics },
         data: { speed: a.speed * (a.kmh ? 1 : 1.609344), rpm: a.rpm, gear: a.gear, stage: a.stage, mode: a.mode, driveMode: a.drive, oil: a.oil, coolant: a.coolant, outside: a.outside, soc: a.soc, kw: a.kw, erange: a.erange, frange: a.frange,
             gearbox: a.gearbox, iat: a.iat, battTemp: a.batt, boostActual: a.boost, torque: 312, timing: 14.5, hpfp: 205, boostTarget: 0.9, splitRear: a.split, engineOn: a.rpm > 300, fuelPct: a.fuel, pdDrive: 62, pdClimate: 24, pdSeats: 14,
             skyHour: a.hour, rain: a.rain, lightNight: a.dark ? true : undefined } });
