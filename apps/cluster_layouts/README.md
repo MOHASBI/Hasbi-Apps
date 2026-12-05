@@ -3,7 +3,7 @@
 *Part of [iDrive 7 cluster apps](../../README.md), with Cluster Info and [Cluster Centre](../cluster_centre/README.md).*
 
 Custom layouts for the whole instrument cluster of a BMW with iDrive 7 (MGU), **drawn by the cluster
-itself**. In this fork: four themes, **Mario Night**, **Neon Drive**, **Matchday** and **Hyper Mode**, each in
+itself**. In this fork: five themes, **Mario Night**, **Neon Drive**, **Matchday**, **Hyper Mode** and **Sunset Heat**, each in
 comfort, sport and efficient colours (following the
 selector's S / M programme, or chosen), with three centres: the **readings**, the **map** (Waze or
 the stock map shows in the middle), or the **stock** centre content.
@@ -72,6 +72,16 @@ the revs as a POWER LEVEL and the fuel as STAMINA, all in comic lettering. Hero 
 cool blue in efficient. Inspired by the style, not by any series or character.
 
 ![Hyper Mode](../../docs/hyper_mode.png)
+
+### Sunset Heat
+
+A crime-caper beach city at golden hour: the sun sinking into the sea with its path shimmering on the swell,
+art-deco towers with windows lighting up, palms at the sides, and police lights flashing red and blue in from
+the edges in sport. A heat level of five stars fills as your speed climbs (30, 50, 70, 90 and 110 mph) and
+flashes when it's full. Big poster lettering in a sunset gradient. Golden hour, a red dusk in sport, a calm
+blue morning in efficient. Original: no game's name, logo, characters or artwork.
+
+![Sunset Heat](../../docs/sunset_heat.png)
 
 **Changing theme:** press **Next theme** in the app's bar (or Settings > Layout). Each theme has its own font,
 sent to the cluster once when you switch (about 340 KB).
@@ -243,8 +253,8 @@ in `shared/`; edit it there and run `node tools/sync_shared.js` (each app ships 
 The newer themes share `layout_fx.js` (texts with outlines, shadows, chrome and shine, LED-board text, the
 rev bar, shift lights and fuel block, and the map and stock arrangements) and their own shaders in
 `shaders_themes.js`; any piece can name its own shader with `fs`. A theme picks its font with `font`: the
-faces in `font_themes.js` are baked by `python3 tools/bake_font.py --themes <folder>` (Orbitron, Bangers and
-Teko, all SIL OFL 1.1: `NOTICE_FONTS`).
+faces in `font_themes.js` are baked by `python3 tools/bake_font.py --themes <folder>` (Orbitron, Bangers,
+Teko and Anton, all SIL OFL 1.1: `NOTICE_FONTS`).
 
 A layout is one file, `apps/cluster_layouts/layout_<id>.js`, listed in `layouts.js` and in `app.json`'s
 `layout` setting. It lists **pieces** and draws nothing; `layout_common.js` has helpers (texts, readings,

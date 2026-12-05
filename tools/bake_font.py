@@ -75,6 +75,7 @@ THEMES = {
     'neon': ('orbitron', 'Orbitron[wght].ttf', {'wght': 800}),
     'comic': ('bangers', 'Bangers-Regular.ttf', {}),
     'stadium': ('teko', 'Teko[wght].ttf', {'wght': 600}),
+    'poster': ('anton', 'Anton-Regular.ttf', {}),
 }
 APP = os.path.join(HERE, '..', 'apps', 'cluster_layouts')
 

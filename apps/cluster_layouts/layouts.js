@@ -3,7 +3,7 @@
  * layouts.js - the layouts this app offers, by id. A layout is one file, layout_<id>.js, next to this one
  * (the build ships only top-level .js files); list it here and in app.json's "layout" setting (README.md).
  */
-const LAYOUTS = [require('./layout_mario_night'), require('./layout_neon_drive'), require('./layout_matchday'), require('./layout_hyper_mode')];
+const LAYOUTS = [require('./layout_mario_night'), require('./layout_neon_drive'), require('./layout_matchday'), require('./layout_hyper_mode'), require('./layout_sunset_heat')];
 /* with Settings > Frame behind the gear box on: the bezel behind the KOMBI's gear bracket (layout_common.boxBezel),
  * just above the backgrounds. Off (the default, from the car: the frame read as a stray grey box) the box sits on
  * the layout's own black background and its black window disappears into it */
@@ -23,6 +23,7 @@ const M_MOVES = {
     // the gear over the speed moved left of the boxes
     mario_night: { info: { gear: { x: 420, w: 340 } } },
     neon_drive: { info: { gear: { x: 470, w: 300 } } },
+    sunset_heat: { info: { gear: { x: 470, w: 300 } } },
 };
 function mMoves(L, o, list) {
     const m = (M_MOVES[L.id] || {})[o.centre || 'info'];

@@ -542,4 +542,133 @@ void main() {
     gl_FragColor = vec4(oa > 0.0 ? o / oa : col, oa);
 }`;
 
-module.exports = { FXTEXT_FS, DOTTEXT_FS, SYNTH_FS, PALM_FS, PITCH_FS, BALL_FS, SHIRT_FS, MANGA_FS, BURST_FS };
+/**
+ * Sunset Heat's world: a beach city at sunset. A sky from u_top through u_mid to u_hor with soft streaks of
+ * cloud drifting; the sun sinking into the sea; art-deco towers at the sides with windows lighting up and going
+ * out; the sea below, its swell shimmering and the sun's path broken into dashes. With u_siren (sport) police
+ * lights flash red and blue in from the sides. Panel coordinates (u_origin).
+ *   u_top, u_mid, u_hor, u_sun, u_city, u_window, u_sea1 (by the horizon), u_sea2 (near)
+ */
+const COAST_FS = `#version 100
+${HIGHP}${HASH}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform vec2 u_origin;
+uniform float u_siren;
+uniform vec3 u_top;
+uniform vec3 u_mid;
+uniform vec3 u_hor;
+uniform vec3 u_sun;
+uniform vec3 u_city;
+uniform vec3 u_window;
+uniform vec3 u_sea1;
+uniform vec3 u_sea2;
+varying vec2 v_uv;
+const float HOR = 432.0;
+void main() {
+    vec2 p = v_uv * u_size + u_origin;
+    float t = u_time;
+    vec3 col;
+    vec2 sc = vec2(960.0, HOR + 20.0);
+    float R = 150.0;
+    if (p.y < HOR) {
+        float f = p.y / HOR;
+        col = f < 0.55 ? mix(u_top, u_mid, f / 0.55) : mix(u_mid, u_hor, (f - 0.55) / 0.45);
+        /* streaks of cloud */
+        float band = sin(p.y * 0.045 + sin(p.x * 0.004 + t * 0.05) * 2.0) * sin(p.x * 0.0021 - t * 0.03 + p.y * 0.01);
+        col = mix(col, mix(u_mid, u_hor, 0.5) * 1.15, smoothstep(0.55, 0.95, band) * 0.35 * smoothstep(0.15, 0.6, f));
+        /* the sun and its glow */
+        float ds = length(p - sc);
+        col += u_sun * exp(-max(ds - R, 0.0) / 90.0) * 0.5;
+        col = mix(col, mix(u_sun, vec3(1.0, 0.97, 0.85), 0.4 - 0.4 * (p.y - (sc.y - R)) / R), clamp(R - ds + 0.5, 0.0, 1.0));
+        /* the towers, at the sides */
+        float side = p.x < 960.0 ? p.x : 1920.0 - p.x;
+        if (side < 640.0) {
+            float cw = 52.0;
+            float ci = floor(p.x / cw), fx = p.x - ci * cw;
+            float hh = hash1(ci * 3.7);
+            float tall = (60.0 + 190.0 * hh) * (0.45 + 0.55 * (1.0 - side / 640.0));
+            float gapL = 4.0 + 6.0 * hash1(ci + 9.0);
+            float top = HOR - tall;
+            /* a stepped top: narrower above */
+            float stepw = cw * 0.22;
+            float inStep = step(stepw, fx) * step(fx, cw - stepw);
+            float inBody = step(gapL, fx) * step(fx, cw - 3.0);
+            float spire = step(abs(fx - cw * 0.5), 2.0) * step(top - 28.0 * step(0.7, hh), p.y);
+            float b = max(max(inBody * step(top + 14.0, p.y), inStep * inBody * step(top, p.y)), spire);
+            if (b > 0.5) {
+                col = u_city;
+                vec2 w = vec2(fx, p.y - top);
+                vec2 wc = floor(w / vec2(8.0, 11.0));
+                vec2 wf = w - wc * vec2(8.0, 11.0);
+                float on = step(0.62, hash1(ci * 31.0 + wc.x * 7.0 + wc.y * 13.0 + floor(t * 0.15 + hash1(wc.y + ci)) * 1.7));
+                float win = step(2.0, wf.x) * step(wf.x, 5.0) * step(3.0, wf.y) * step(wf.y, 8.0) * step(top + 18.0, p.y) * inBody;
+                col = mix(col, u_window, on * win * 0.9);
+            }
+        }
+    } else {
+        float dy = p.y - HOR;
+        float g = clamp(dy / 214.0, 0.0, 1.0);
+        col = mix(u_sea1, u_sea2, sqrt(g));
+        /* the swell: bright crests in lines that get further apart towards you */
+        float z = 40.0 / (dy + 3.0);
+        float crest = sin(z * 40.0 + t * 1.3 + sin(p.x * 0.01 + z * 8.0) * 1.5);
+        col += u_hor * smoothstep(0.85, 1.0, crest) * 0.12 * (1.0 - g * 0.5);
+        /* the sun's path */
+        float wdt = 30.0 + dy * 1.1;
+        float dx = (p.x - 960.0) / wdt;
+        float dash = step(0.45, fract(z * 6.0 + sin(p.x * 0.05 + t * 2.0) * 0.25 - t * 0.4));
+        col = mix(col, u_sun * 1.2, exp(-dx * dx * 2.0) * dash * (0.85 - g * 0.5));
+        col += u_hor * exp(-dy / 10.0) * 0.5;
+    }
+    /* the police lights */
+    if (u_siren > 0.0) {
+        float ph = step(0.5, fract(t * 1.8));
+        float blink = 0.6 + 0.4 * step(0.5, fract(t * 7.2));
+        vec3 red = vec3(1.0, 0.1, 0.15), blue = vec3(0.15, 0.35, 1.0);
+        col += mix(red, blue, ph) * exp(-p.x / 260.0) * 0.55 * blink * u_siren;
+        col += mix(blue, red, ph) * exp(-(1920.0 - p.x) / 260.0) * 0.55 * blink * u_siren;
+    }
+    gl_FragColor = vec4(col, 1.0);
+}`;
+
+/**
+ * A heat level (Sunset Heat): five stars in a row, u_level of them lit (all five flashing), the others outlined.
+ *   u_on, u_off, u_line
+ */
+const HEAT_FS = `#version 100
+${HIGHP}${COMMON}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform float u_level;
+uniform vec3 u_on;
+uniform vec3 u_off;
+uniform vec3 u_line;
+varying vec2 v_uv;
+float star5(vec2 p, float r, float rf) {
+    vec2 k1 = vec2(0.809016994, -0.587785252), k2 = vec2(-k1.x, k1.y);
+    p.x = abs(p.x);
+    p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+    p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+    p.x = abs(p.x);
+    p.y -= r;
+    vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0.0, 1.0);
+    float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+    return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+}
+void main() {
+    vec2 p = v_uv * u_size;
+    float cw = u_size.x / 5.0;
+    float i = floor(p.x / cw);
+    vec2 q = p - vec2((i + 0.5) * cw, u_size.y * 0.53);
+    float r = min(cw, u_size.y) * 0.46;
+    float d = star5(q * vec2(1.0, -1.0), r, 0.45);
+    float lit = step(i + 0.5, u_level);
+    float flash = u_level > 4.5 ? step(0.5, fract(u_time * 2.5)) : 1.0;
+    vec3 fill = mix(u_off, u_on, lit * flash);
+    vec4 acc = vec4(fill, clamp(0.5 - d, 0.0, 1.0) * mix(0.35, 1.0, lit));
+    acc = over(acc, u_line, clamp(1.6 - abs(d + 1.2), 0.0, 1.0));
+    gl_FragColor = acc;
+}`;
+
+module.exports = { FXTEXT_FS, DOTTEXT_FS, SYNTH_FS, PALM_FS, PITCH_FS, BALL_FS, SHIRT_FS, MANGA_FS, BURST_FS, COAST_FS, HEAT_FS };
