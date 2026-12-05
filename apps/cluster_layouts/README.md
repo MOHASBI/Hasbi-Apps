@@ -78,7 +78,9 @@ cool blue in efficient. Inspired by the style, not by any series or character.
 A crime-caper beach city at golden hour: the sun sinking into the sea with its path shimmering on the swell,
 art-deco towers with windows lighting up, palms at the sides, and police lights flashing red and blue in from
 the edges in sport. A heat level of five stars fills as your speed climbs (30, 50, 70, 90 and 110 mph) and
-flashes when it's full. Big poster lettering in a sunset gradient. Golden hour, a red dusk in sport, a calm
+flashes when it's full. A radar minimap bottom left with streets scrolling past at your speed and a sweep going
+round; a phone that lights up with a message when you change drive mode; the title in brush script, which turns
+to *Max Heat!* at five stars and *Busted!* in reverse. Big poster lettering in a sunset gradient. Golden hour, a red dusk in sport, a calm
 blue morning in efficient. Original: no game's name, logo, characters or artwork.
 
 ![Sunset Heat](../../docs/sunset_heat.png)

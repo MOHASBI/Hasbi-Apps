@@ -671,4 +671,98 @@ void main() {
     gl_FragColor = acc;
 }`;
 
-module.exports = { FXTEXT_FS, DOTTEXT_FS, SYNTH_FS, PALM_FS, PITCH_FS, BALL_FS, SHIRT_FS, MANGA_FS, BURST_FS, COAST_FS, HEAT_FS };
+/**
+ * A radar minimap (Sunset Heat): a round map of streets that scroll down past you as you drive (u_rate: blocks a
+ * second), turning slowly, a sweep going round, a few blips, a ring, a north mark, and you as an arrow in the
+ * middle. See-through outside the ring.
+ *   u_land, u_road, u_water, u_ring, u_sweep, u_me, u_blip1, u_blip2
+ */
+const RADAR_FS = `#version 100
+${HIGHP}${HASH}
+uniform vec2 u_size;
+uniform highp float u_time;
+uniform float u_rate;
+uniform vec3 u_land;
+uniform vec3 u_road;
+uniform vec3 u_water;
+uniform vec3 u_ring;
+uniform vec3 u_sweep;
+uniform vec3 u_me;
+uniform vec3 u_blip1;
+uniform vec3 u_blip2;
+varying vec2 v_uv;
+void main() {
+    vec2 p = v_uv * u_size;
+    vec2 c = u_size * 0.5;
+    float R = min(u_size.x, u_size.y) * 0.5 - 3.0;
+    vec2 q = p - c;
+    float r = length(q);
+    if (r > R + 1.0) { gl_FragColor = vec4(0.0); return; }
+    float t = u_time;
+    /* the map, turned slowly, scrolling towards you */
+    float a = sin(t * 0.07) * 0.6;
+    vec2 m = vec2(cos(a) * q.x - sin(a) * q.y, sin(a) * q.x + cos(a) * q.y);
+    m.y -= t * u_rate * 46.0;
+    vec2 cell = floor(m / 46.0), f = m - cell * 46.0;
+    float hb = hash1(cell.x * 17.0 + cell.y * 59.0);
+    vec3 col = hb < 0.12 ? u_water : u_land * (0.9 + 0.2 * hash1(cell.x * 3.0 + cell.y * 7.0));
+    float road = max(1.0 - smoothstep(2.0, 3.5, abs(f.x - 23.0)), 1.0 - smoothstep(2.0, 3.5, abs(f.y - 23.0)));
+    float avenue = 1.0 - smoothstep(3.0, 4.5, abs(m.x));
+    col = mix(col, u_road, max(road * 0.7, avenue));
+    /* the sweep: a bright edge and a fading trail behind it */
+    float ang = atan(q.y, q.x);
+    float sw = fract((ang / 6.2832) - t * 0.35);
+    col += u_sweep * pow(1.0 - sw, 6.0) * 0.45;
+    /* blips that light as the sweep passes */
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float ba = hash1(fi + floor(t * 0.1) * 3.1) * 6.2832, br = R * (0.3 + 0.55 * hash1(fi + 7.0 + floor(t * 0.1)));
+        vec2 bp = vec2(cos(ba), sin(ba)) * br;
+        float lit = pow(1.0 - fract(ba / 6.2832 - t * 0.35), 3.0);
+        float d = length(q - bp);
+        col = mix(col, i == 1 ? u_blip2 : u_blip1, clamp(5.0 - d, 0.0, 1.0) * (0.35 + 0.65 * lit));
+    }
+    /* darker towards the rim, the ring, the north mark */
+    col *= 0.75 + 0.25 * (1.0 - r / R);
+    col = mix(col, u_ring, clamp(1.0 - abs(r - R + 3.0) / 3.0, 0.0, 1.0));
+    vec2 nq = q - vec2(0.0, -R + 3.0);
+    col = mix(col, u_ring, clamp(9.0 - length(nq), 0.0, 1.0));
+    /* you: an arrow pointing up */
+    vec2 me = q / 14.0;
+    float arrow = max(abs(me.x) * 1.7 + me.y - 0.9, -me.y - 0.6 + abs(me.x) * 0.6);
+    col = mix(col, vec3(0.0), clamp(1.0 - (arrow - 0.15) * 14.0, 0.0, 1.0));
+    col = mix(col, u_me, clamp(1.0 - arrow * 14.0, 0.0, 1.0));
+    gl_FragColor = vec4(col, clamp(R + 0.5 - r, 0.0, 1.0));
+}`;
+
+/**
+ * A phone (Sunset Heat): a dark body with rounded corners, its screen lit in a gradient, a notch, and a message
+ * bubble on it; the texts are pieces of their own on top. u_alpha shows and hides it all.
+ *   u_body, u_screen1 (top), u_screen2 (bottom), u_bubble
+ */
+const PHONE_FS = `#version 100
+${HIGHP}${COMMON}
+uniform vec2 u_size;
+uniform vec3 u_body;
+uniform vec3 u_screen1;
+uniform vec3 u_screen2;
+uniform vec3 u_bubble;
+uniform float u_alpha;
+varying vec2 v_uv;
+float rbox(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+void main() {
+    vec2 p = v_uv * u_size, h = u_size * 0.5;
+    float body = rbox(p - h, h - 2.0, 26.0);
+    float screen = rbox(p - h, h - 12.0, 18.0);
+    vec3 col = u_body;
+    vec3 scr = mix(u_screen1, u_screen2, v_uv.y);
+    col = mix(col, scr, clamp(0.5 - screen, 0.0, 1.0));
+    float notch = rbox(p - vec2(h.x, 16.0), vec2(34.0, 8.0), 8.0);
+    col = mix(col, u_body, clamp(0.5 - notch, 0.0, 1.0));
+    float bubble = rbox(p - vec2(h.x, u_size.y * 0.62), vec2(h.x - 26.0, u_size.y * 0.24), 16.0);
+    col = mix(col, u_bubble, clamp(0.5 - bubble, 0.0, 1.0) * 0.95);
+    col = mix(col, vec3(1.0), clamp(1.2 - abs(body + 1.0), 0.0, 1.0) * 0.25);
+    gl_FragColor = vec4(col, clamp(0.5 - body, 0.0, 1.0) * u_alpha);
+}`;
+
+module.exports = { FXTEXT_FS, DOTTEXT_FS, SYNTH_FS, PALM_FS, PITCH_FS, BALL_FS, SHIRT_FS, MANGA_FS, BURST_FS, COAST_FS, HEAT_FS, RADAR_FS, PHONE_FS };

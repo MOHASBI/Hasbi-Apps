@@ -27,6 +27,7 @@
  *     sample(d) -> 0..1, every            a trend line's samples (kind spark), every `every` ms (2 s),
  *     time: true                          u_time from the renderer's clock (car and leds always),
  *     text: 'fixed' | (d, t) -> string, align (0 left .. 1 right), tracking (glyph heights)   texts,
+ *     face: 'alt' (a text in the theme's second face, font_themes.js alt),
  *     fs: a shader of the piece's own in place of its kind's (a text with effects: still fed as its kind) }
  *
  * One small shader per piece, each over only its own rectangle: the shaders the KOMBI is known to run. (One
@@ -226,7 +227,7 @@ function startCluster(opts) {
                 const txt = typeof s.text === 'function' ? String(s.text(d, t)) : String(s.text);
                 if (force || txt !== p.text) {
                     p.text = txt;
-                    const ln = font.line(txt, s.w / s.h, s.align, s.tracking, fam());
+                    const ln = font.line(txt, s.w / s.h, s.align, s.tracking, fam(), s.face);
                     cr.uniform(p.ref, 'u_text', ln.codes, { type: 'vec4' });
                     cr.uniform(p.ref, 'u_x', ln.centres, { type: 'vec4' });
                 }

@@ -77,6 +77,11 @@ THEMES = {
     'stadium': ('teko', 'Teko[wght].ttf', {'wght': 600}),
     'poster': ('anton', 'Anton-Regular.ttf', {}),
 }
+# a second face in one more row of a theme's atlas, for a few words (a text piece with face: 'alt'): its folder,
+# file and the characters it has (up to a row, 32)
+ALT = {
+    'poster': ('kaushan', 'KaushanScript-Regular.ttf', "SHMBDWunsetahxdirlocmpgyvkw!.' "),
+}
 APP = os.path.join(HERE, '..', 'apps', 'cluster_layouts')
 
 
@@ -125,24 +130,39 @@ def bake_theme(src, fam, spec):
         if f < 1:
             squeezed.append(ch)
         adv.append(round(font.getlength(ch) * f / (CELL_H * UP), 4))
+    meta = {'font': ttf, 'chars': CHARS, 'cellW': CELL_W, 'cellH': CELL_H, 'cols': COLS, 'rows': rows, 'spread': SPREAD, 'adv': adv}
+    if fam in ALT:
+        afolder, attf, achars = ALT[fam]
+        assert len(achars) <= COLS
+        afont = open_face(os.path.join(src, afolder, attf), {}, int(round(SIZE * UP * 0.9)))
+        row = np.zeros((CELL_H, CELL_W * COLS), np.uint8)
+        aadv = []
+        for k, ch in enumerate(achars):
+            c, f = theme_cell(afont, ch, room)
+            row[:, k * CELL_W:(k + 1) * CELL_W] = c
+            aadv.append(round(afont.getlength(ch) * f / (CELL_H * UP), 4))
+        atlas = np.vstack([atlas, row])
+        meta['rows'] = rows + 1
+        meta['alt'] = {'font': attf, 'chars': achars, 'start': rows * COLS, 'adv': aadv}
     with open(os.path.join(APP, 'font_' + fam + '.wad'), 'wb') as f:
         f.write(atlas.tobytes())
     print(fam, ttf, atlas.shape[1], 'x', atlas.shape[0], 'squeezed:', ''.join(squeezed))
-    return {'font': ttf, 'chars': CHARS, 'cellW': CELL_W, 'cellH': CELL_H, 'cols': COLS, 'rows': rows, 'spread': SPREAD, 'adv': adv}
+    return meta
 
 
 def bake_themes(src):
     meta = {fam: bake_theme(src, fam, spec) for fam, spec in THEMES.items()}
-    lics = {fam: open(os.path.join(src, folder, 'OFL.txt')).read() for fam, (folder, _, _) in THEMES.items()}
-    credits = ''.join(' *   font_%s.wad: %s, %s\n' % (fam, THEMES[fam][1], lics[fam].split('\n')[0]) for fam in THEMES)
+    faces = [(fam, folder, ttf) for fam, (folder, ttf, _) in THEMES.items()] + [(fam, folder, ttf) for fam, (folder, ttf, _) in ALT.items()]
+    lics = {(fam, ttf): open(os.path.join(src, folder, 'OFL.txt')).read() for fam, folder, ttf in faces}
+    credits = ''.join(' *   font_%s.wad: %s, %s\n' % (fam, ttf, lics[(fam, ttf)].split('\n')[0].strip()) for fam, _, ttf in faces)
     with open(os.path.join(APP, 'font_themes.js'), 'w') as f:
         f.write("'use strict';\n/*\n * The themes' glyph atlases' metrics (tools/bake_font.py --themes), made from these faces, each used under the\n"
                 " * SIL Open Font License 1.1 (the full licences: NOTICE_FONTS in the repository):\n" + credits + " */\n"
                 'module.exports = ' + json.dumps(meta, ensure_ascii=False) + ';\n')
     with open(os.path.join(APP, 'NOTICE_FONTS'), 'w') as out:
         out.write("The themes' glyph atlases (font_<name>.wad) are made from these faces, each used under the SIL Open Font License 1.1:\n\n")
-        for fam in THEMES:
-            out.write('\n----- font_' + fam + '.wad: ' + THEMES[fam][1] + ' -----\n' + lics[fam])
+        for fam, _, ttf in faces:
+            out.write('\n----- font_' + fam + '.wad: ' + ttf + ' -----\n' + lics[(fam, ttf)])
 
 
 if __name__ == '__main__' and sys.argv[1:2] == ['--themes']:

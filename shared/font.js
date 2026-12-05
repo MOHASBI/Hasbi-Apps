@@ -99,7 +99,7 @@ function atlas(fam) {
     if (b) {
         const m = b.meta;
         built[fam] = { w: m.cellW * m.cols, h: m.cellH * m.rows, px: b.px, cells: m.chars.length, cols: m.cols, rows: m.rows,
-            aspect: m.cellW / m.cellH, code: codeOf, adv: m.adv, fam, baked: m.font };
+            aspect: m.cellW / m.cellH, code: codeOf, adv: m.adv, fam, baked: m.font, alt: m.alt || null };
         return built[fam];
     }
     // COLS cells a row (a texture is at most 2048 wide), as many rows as needed
@@ -121,11 +121,16 @@ function digitAdvance(fam) { return atlas(fam).adv[0]; }
  * in glyph heights from the layer's left, placed by each glyph's own advance. boxW: the layer's width in
  * glyph heights; align 0 left, 0.5 centre, 1 right; tracking: extra space between glyphs (glyph heights).
  */
-function line(s, boxW, align, tracking, fam) {
+function line(s, boxW, align, tracking, fam, face) {
     const a = atlas(fam), chars = Array.from(String(s)).slice(0, 32);
+    // face 'alt': the atlas's second face (a theme's extra row: font_themes.js alt), for the characters it has
+    const alt = face === 'alt' && a.alt ? a.alt : null;
+    const at = (ch) => alt.chars.indexOf(ch);
     // a space at least a third of a glyph height: the unit's fonts report next to nothing for it, which ran
     // 'F 0   R 100' together on the car
-    const codes = chars.map(codeOf), advs = codes.map((c, i) => (c < 0 ? 0.3 : chars[i] === ' ' ? Math.max(a.adv[c], 0.32) : a.adv[c]));
+    const codes = alt ? chars.map((ch) => (at(ch) >= 0 ? alt.start + at(ch) : -1)) : chars.map(codeOf);
+    const advOf = (c, i) => (alt ? (at(chars[i]) >= 0 ? alt.adv[at(chars[i])] : 0.3) : a.adv[c]);
+    const advs = codes.map((c, i) => (c < 0 ? 0.3 : chars[i] === ' ' ? Math.max(advOf(c, i), 0.32) : advOf(c, i)));
     // a line too long for its box: first no tracking, then the glyphs set closer (to 85% of their advance at
     // most), so it fits instead of being cut at the box's edge
     const gaps = Math.max(0, chars.length - 1), sum = advs.reduce((x, v) => x + v, 0);
