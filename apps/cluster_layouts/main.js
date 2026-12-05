@@ -98,6 +98,7 @@ mgu.run({
             timeFps: () => (settings.get('animClock') === 'loop' ? 0 : 30),   // the renderer's own tick (fps 30): 20 a second stepped unevenly
             target: SLOTS[settings.get('clusterSlot')] || 'panel',
             // Settings > Bottom strip: the layout ends at y 646 so the car's own strip shows (no black boxes), unless covered
+            font: () => layout.font || 'bold',   // the theme's own face (font_themes.js), else Barlow
             stripY: () => (settings.get('bottomStrip') === 'layout' ? null : 646),
             onFresh: D.onFresh,
         });

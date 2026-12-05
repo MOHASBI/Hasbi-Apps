@@ -3,7 +3,8 @@
 *Part of [iDrive 7 cluster apps](../../README.md), with Cluster Info and [Cluster Centre](../cluster_centre/README.md).*
 
 Custom layouts for the whole instrument cluster of a BMW with iDrive 7 (MGU), **drawn by the cluster
-itself**. In this fork: one layout, **Mario Night**, in comfort, sport and efficient colours (following the
+itself**. In this fork: four themes, **Mario Night**, **Neon Drive**, **Matchday** and **Hyper Mode**, each in
+comfort, sport and efficient colours (following the
 selector's S / M programme, or chosen), with three centres: the **readings**, the **map** (Waze or
 the stock map shows in the middle), or the **stock** centre content.
 
@@ -42,6 +43,38 @@ open it in a browser: a time slider and a time-lapse through the day. Still pict
 `node tools/preview.js --layout mario_night --hour 7.5`.
 
 *(Drawn by `tools/preview.js` from the same shaders the cluster runs; the map is a stand-in for the real one.)*
+
+### Neon Drive
+
+An eighties synthwave sunset: a striped sun sinking behind wireframe mountains, palm silhouettes, and a neon
+grid running towards you that goes faster the faster you drive (and stops when you do). The speed in chrome
+with a neon outline and a shine that sweeps across it now and then, in a wide techno face. Sport turns the
+sunset red; efficient makes it a teal night.
+
+![Neon Drive](../../docs/neon_drive.png)
+
+### Matchday
+
+A night match under the floodlights: a crowd in the teams' colours, with camera flashes and a wave that runs
+round the stand (both busier as the revs climb), advertising boards rolling, and the pitch with its stripes and
+centre circle. The speed in big broadcast figures, the gear as the number on a football shirt, the drive mode
+on the stadium's LED board, and a ball that rolls with your speed (and does keepy-uppies in sport). Home kit
+in comfort, a striped away kit in sport, green and gold in efficient. No clubs, leagues or real kits.
+
+![Matchday](../../docs/matchday.png)
+
+### Hyper Mode
+
+A manga page at its big moment: screentone paper cut into slanted panels, focus lines rushing in towards the
+speed (more of them, and faster, the harder you go), an aura flaring in sport. The gear in a shaking
+starburst, sound effects that shout (VROOOM!! near the red line, ZOOOM! above 110 km/h, WHOA!? in reverse),
+the revs as a POWER LEVEL and the fuel as STAMINA, all in comic lettering. Hero yellow, red-hot in sport,
+cool blue in efficient. Inspired by the style, not by any series or character.
+
+![Hyper Mode](../../docs/hyper_mode.png)
+
+**Changing theme:** press **Next theme** in the app's bar (or Settings > Layout). Each theme has its own font,
+sent to the cluster once when you switch (about 340 KB).
 
 ## Readings and where they come from
 
@@ -206,6 +239,12 @@ are in its history (and in [eroobeeroo/idrive7-cluster-info](https://github.com/
 
 The renderer side both apps use (engine, shaders, glyph atlas, render client, providers, signal finder) lives
 in `shared/`; edit it there and run `node tools/sync_shared.js` (each app ships its own copy).
+
+The newer themes share `layout_fx.js` (texts with outlines, shadows, chrome and shine, LED-board text, the
+rev bar, shift lights and fuel block, and the map and stock arrangements) and their own shaders in
+`shaders_themes.js`; any piece can name its own shader with `fs`. A theme picks its font with `font`: the
+faces in `font_themes.js` are baked by `python3 tools/bake_font.py --themes <folder>` (Orbitron, Bangers and
+Teko, all SIL OFL 1.1: `NOTICE_FONTS`).
 
 A layout is one file, `apps/cluster_layouts/layout_<id>.js`, listed in `layouts.js` and in `app.json`'s
 `layout` setting. It lists **pieces** and draws nothing; `layout_common.js` has helpers (texts, readings,

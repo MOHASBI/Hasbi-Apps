@@ -66,7 +66,87 @@ def bake(src, fam, ttf):
     return {'font': ttf, 'chars': CHARS, 'cellW': CELL_W, 'cellH': CELL_H, 'cols': COLS, 'rows': rows, 'spread': SPREAD, 'adv': adv}
 
 
-if __name__ == '__main__':
+# ---------- the themes' own faces (python3 tools/bake_font.py --themes <folder>) ----------
+# Baked into apps/cluster_layouts only (font_<family>.wad and font_themes.js), not shared/: Cluster Centre doesn't
+# use them. Each: its folder in <folder> (with the face's OFL.txt), the file, variable-font axes.
+# A glyph wider than a cell is squeezed sideways to fit it (its advance with it), so nothing is cut at the cell's edge.
+THEMES = {
+    # (named by their use, not the face: Orbitron's licence reserves its name for unmodified copies)
+    'neon': ('orbitron', 'Orbitron[wght].ttf', {'wght': 800}),
+    'comic': ('bangers', 'Bangers-Regular.ttf', {}),
+    'stadium': ('teko', 'Teko[wght].ttf', {'wght': 600}),
+}
+APP = os.path.join(HERE, '..', 'apps', 'cluster_layouts')
+
+
+def open_face(path, axes, size):
+    font = ImageFont.truetype(path, size)
+    if axes:
+        names = [a['name'] if isinstance(a['name'], str) else a['name'].decode() for a in font.get_variation_axes()]
+        tags = {'Weight': 'wght', 'Width': 'wdth'}
+        font.set_variation_by_axes([axes.get(tags.get(n, n), a['default']) for n, a in zip(names, font.get_variation_axes())])
+    return font
+
+
+def theme_cell(font, ch, room):
+    """A glyph's cell; a glyph wider than room (atlas pixels at 4x) squeezed sideways to fit. -> (cell, squeeze)"""
+    W, H = CELL_W * UP, CELL_H * UP
+    wide = Image.new('L', (W * 3, H), 0)
+    if ch != ' ':
+        ImageDraw.Draw(wide).text((W * 1.5, H * BASE), ch, font=font, fill=255, anchor='ms')
+    box = wide.getbbox()
+    k = 1.0
+    if box and box[2] - box[0] > room:
+        k = room / (box[2] - box[0])
+        wide = wide.resize((max(1, int(round(W * 3 * k))), H), Image.LANCZOS)
+    left = (wide.size[0] - W) // 2
+    im = wide.crop((left, 0, left + W, H))
+    ins = np.asarray(im) >= 128
+    to_out = ndimage.distance_transform_edt(ins)
+    to_in = ndimage.distance_transform_edt(~ins)
+    sd = np.where(ins, to_out - 0.5, -(to_in - 0.5)) / UP
+    sd = sd[UP // 2::UP, UP // 2::UP]
+    return np.clip(np.round((0.5 + sd / (2 * SPREAD)) * 255), 0, 255).astype(np.uint8), k
+
+
+def bake_theme(src, fam, spec):
+    folder, ttf, axes = spec
+    path = os.path.join(src, folder, ttf)
+    font = open_face(path, axes, int(round(SIZE * UP)))
+    room = (CELL_W - 2 * SPREAD * 0.75) * UP      # the ink, plus most of the field's spread each side, fits the cell
+    rows = -(-len(CHARS) // COLS)
+    atlas = np.zeros((CELL_H * rows, CELL_W * COLS), np.uint8)
+    adv, squeezed = [], []
+    for k, ch in enumerate(CHARS):
+        oy, ox = (k // COLS) * CELL_H, (k % COLS) * CELL_W
+        c, f = theme_cell(font, ch, room)
+        atlas[oy:oy + CELL_H, ox:ox + CELL_W] = c
+        if f < 1:
+            squeezed.append(ch)
+        adv.append(round(font.getlength(ch) * f / (CELL_H * UP), 4))
+    with open(os.path.join(APP, 'font_' + fam + '.wad'), 'wb') as f:
+        f.write(atlas.tobytes())
+    print(fam, ttf, atlas.shape[1], 'x', atlas.shape[0], 'squeezed:', ''.join(squeezed))
+    return {'font': ttf, 'chars': CHARS, 'cellW': CELL_W, 'cellH': CELL_H, 'cols': COLS, 'rows': rows, 'spread': SPREAD, 'adv': adv}
+
+
+def bake_themes(src):
+    meta = {fam: bake_theme(src, fam, spec) for fam, spec in THEMES.items()}
+    lics = {fam: open(os.path.join(src, folder, 'OFL.txt')).read() for fam, (folder, _, _) in THEMES.items()}
+    credits = ''.join(' *   font_%s.wad: %s, %s\n' % (fam, THEMES[fam][1], lics[fam].split('\n')[0]) for fam in THEMES)
+    with open(os.path.join(APP, 'font_themes.js'), 'w') as f:
+        f.write("'use strict';\n/*\n * The themes' glyph atlases' metrics (tools/bake_font.py --themes), made from these faces, each used under the\n"
+                " * SIL Open Font License 1.1 (the full licences: NOTICE_FONTS in the repository):\n" + credits + " */\n"
+                'module.exports = ' + json.dumps(meta, ensure_ascii=False) + ';\n')
+    with open(os.path.join(APP, 'NOTICE_FONTS'), 'w') as out:
+        out.write("The themes' glyph atlases (font_<name>.wad) are made from these faces, each used under the SIL Open Font License 1.1:\n\n")
+        for fam in THEMES:
+            out.write('\n----- font_' + fam + '.wad: ' + THEMES[fam][1] + ' -----\n' + lics[fam])
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['--themes']:
+    bake_themes(sys.argv[2])
+elif __name__ == '__main__':
     src = sys.argv[1]
     meta = {fam: bake(src, fam, ttf) for fam, ttf in FAMILIES.items()}
     with open(os.path.join(SHARED, 'font_baked.js'), 'w') as f:

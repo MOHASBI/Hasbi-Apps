@@ -17,7 +17,9 @@ const { Canvas } = require('./kit/canvas');
 const BAKED = {};
 let bakedMeta = {};
 try { bakedMeta = require('./font_baked'); } catch (e) { /* not baked */ }
-['bold', 'light'].forEach((f) => {
+/* the themes' own faces (tools/bake_font.py --themes: Cluster Layouts only), each a family of its own */
+try { bakedMeta = Object.assign({}, require('./font_themes'), bakedMeta); } catch (e) { /* none here */ }
+Object.keys(bakedMeta).forEach((f) => {
     try {
         const meta = bakedMeta[f];
         const px = fs.readFileSync(path.join(__dirname, 'font_' + f + '.wad'));
@@ -89,9 +91,9 @@ function cell(ch, fam) {
 }
 
 const built = {};
-/** The atlas of a family ('bold' default, 'light'): { w, h, px (Buffer, one byte a pixel), cells, cols, rows, aspect, code(ch), adv }. */
+/** The atlas of a family ('bold' default, 'light', or a theme's face from font_themes.js): { w, h, px (Buffer, one byte a pixel), cells, cols, rows, aspect, code(ch), adv }. */
 function atlas(fam) {
-    fam = FAMILIES[fam] ? fam : 'bold';
+    fam = FAMILIES[fam] || BAKED[fam] ? fam : 'bold';
     if (built[fam]) return built[fam];
     const b = BAKED[fam];
     if (b) {

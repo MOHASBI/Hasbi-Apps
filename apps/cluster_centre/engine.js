@@ -26,7 +26,8 @@
  *     dyn(d, t) -> { u_name: [numbers] }  more uniforms, sent when they change (at the text rate),
  *     sample(d) -> 0..1, every            a trend line's samples (kind spark), every `every` ms (2 s),
  *     time: true                          u_time from the renderer's clock (car and leds always),
- *     text: 'fixed' | (d, t) -> string, align (0 left .. 1 right), tracking (glyph heights)   texts }
+ *     text: 'fixed' | (d, t) -> string, align (0 left .. 1 right), tracking (glyph heights)   texts,
+ *     fs: a shader of the piece's own in place of its kind's (a text with effects: still fed as its kind) }
  *
  * One small shader per piece, each over only its own rectangle: the shaders the KOMBI is known to run. (One
  * big generated shader drawing many pieces over a large area made the cluster restart: never again.)
@@ -44,7 +45,7 @@ const MIN_GAP_MS = 4;        // a reading's update at most this soon after the l
 const EPS = 0.0015;          // a value moving less than this (of its max) is not sent
 const SWEEP_MS = 700;        // up, then as long back down
 const FS = { flat: SH.FLAT_FS, panel: SH.PANEL_FS, dial: SH.DIAL_FS, band: SH.BAND_FS, text: SH.TEXT_FS, bg: SH.BG_FS, icon: SH.ICON_FS, spark: SH.SPARK_FS, car: SH.CAR_FS, leds: SH.LEDS_FS, flag: SH.FLAG_FS, eagles: SH.EAGLE_FS, fireworks: SH.FIREWORKS_FS, night: SH.NIGHT_FS, star: SH.STAR_FS, cloud: SH.CLOUD_FS, buddy: SH.BUDDY_FS };
-const Z = { night: -210, flag: -210, bg: -200, fireworks: -190, eagles: -180, flat: -100, panel: -50, spark: -20, band: 0, dial: 0, car: 0, leds: 0, text: 20, icon: 20, star: 20, cloud: -150, buddy: 10 };
+const Z = { night: -210, flag: -210, bg: -200, fireworks: -190, eagles: -180, flat: -100, panel: -50, spark: -20, band: 0, dial: 0, car: 0, leds: 0, text: 20, icon: 20, star: 20, cloud: -150, buddy: 10, fx: 0 };
 /* kinds that animate on the renderer's own clock (u_time): nothing is sent to move them */
 const TIMED = { car: true, leds: true, flag: true, eagles: true, fireworks: true, night: true, cloud: true, buddy: true };
 const HIST = 64;
@@ -111,18 +112,31 @@ function startCluster(opts) {
      * (gear, drive mode, ranges, clock) shows below it; a KOMBI that finds that strip covered can put black boxes
      * on the cluster (ALMSTRA/idv7lol, idrive-apps #199). A short piece reaching past it moves up whole, a tall
      * one (the sky) is cut short, one wholly below goes; a black band hides the factory dials' lower edges, 12 px
-     * over the strip's drive mode and gear (x 1196-1424) and 16 px elsewhere. */
-    const STRIP_BAND = (y) => [[0, 1196, 16], [1196, 1424, 12], [1424, 1920, 16]].map((b, i) => ({
-        key: '_strip' + i, kind: 'flat', z: 60, x: b[0], y, w: b[1] - b[0], h: b[2], colors: () => ({ color: ['#000000', 1] }) }));
+     * over the strip's drive mode and gear (x 1196-1424) and 16 px elsewhere, only under what was cut (not over a
+     * stock centre the layout leaves alone). */
+    const STRIP_BAND = (y, cut) => {
+        const out = [];
+        [[0, 1196, 16], [1196, 1424, 12], [1424, 1920, 16]].forEach((b) => cut.forEach((c) => {
+            const x0 = Math.max(b[0], c[0]), x1 = Math.min(b[1], c[1]);
+            if (x1 > x0) out.push({ key: '_strip' + out.length, kind: 'flat', z: 60, x: x0, y, w: x1 - x0, h: b[2], colors: () => ({ color: ['#000000', 1] }) });
+        }));
+        return out;
+    };
     const fitStrip = (list) => {
         const y = opts.stripY ? opts.stripY() : null;
         if (typeof y !== 'number') return list;
-        const out = [];
+        const out = [], cut = [];
         list.forEach((s) => {
             if (s.y + s.h <= y) out.push(s);
-            else if (s.y < y) out.push(s.h <= 80 ? Object.assign({}, s, { y: y - s.h }) : Object.assign({}, s, { h: y - s.y }));
+            else if (s.y < y) {
+                out.push(s.h <= 80 ? Object.assign({}, s, { y: y - s.h }) : Object.assign({}, s, { h: y - s.y }));
+                if (s.h > 80) cut.push([s.x, s.x + s.w]);
+            }
         });
-        return out.concat(STRIP_BAND(y));
+        /* the cut spans merged, so touching pieces make one band */
+        cut.sort((a, b) => a[0] - b[0]);
+        const spans = cut.reduce((m, c) => { const l = m[m.length - 1]; if (l && c[0] <= l[1]) l[1] = Math.max(l[1], c[1]); else m.push(c.slice()); return m; }, []);
+        return out.concat(STRIP_BAND(y, spans));
     };
     const withCredit = (list) => fitStrip((list || []).filter((x) => x.key !== '_credit'));
 
@@ -162,7 +176,7 @@ function startCluster(opts) {
             // is never left empty (which would hand it back to the stock HMI)
             const timed = !!(s.time || TIMED[s.kind]), fps = timed && opts.timeFps ? Math.max(0, Math.min(60, Number(opts.timeFps()) || 0)) : 0;
             const clock = fps ? { time_fps: fps } : { time: timed };
-            const ref = cr.effect(Object.assign({ target: TARGET, klass: 'content', z: zShift + (s.z !== undefined ? s.z : Z[s.kind]), x: s.x, y: s.y, w: s.w, h: s.h, fs: FS[s.kind], visible: shown, contend }, clock));
+            const ref = cr.effect(Object.assign({ target: TARGET, klass: 'content', z: zShift + (s.z !== undefined ? s.z : Z[s.kind]), x: s.x, y: s.y, w: s.w, h: s.h, fs: s.fs || FS[s.kind], visible: shown, contend }, clock));
             if (!ref) { warnOnce('piece ' + s.key + ' refused here'); return; }
             const p = { ref, spec: s, colours: '', text: null, value: 0, sent: -1, anim: 0, dyn: '', histSent: -1 };
             if (s.kind !== 'flat') cr.uniform(ref, 'u_size', [s.w, s.h]);

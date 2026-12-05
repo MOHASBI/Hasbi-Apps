@@ -2,7 +2,7 @@
   "id": "cluster_layouts",
   "title": "Cluster Layouts",
   "description": "Your own layout on the whole instrument cluster (round dials, gear, temperatures), drawn by the cluster itself",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9L",
@@ -193,6 +193,18 @@
         [
           "mario_night",
           "Mario Night"
+        ],
+        [
+          "neon_drive",
+          "Neon Drive"
+        ],
+        [
+          "matchday",
+          "Matchday"
+        ],
+        [
+          "hyper_mode",
+          "Hyper Mode"
         ]
       ]
     },

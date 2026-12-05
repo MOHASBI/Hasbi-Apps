@@ -16,3 +16,12 @@ The cluster glyph atlases (`shared/font_bold.wad`, `shared/font_light.wad`, made
 drawn from Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow),
 used under the SIL Open Font License 1.1. The licence's full text ships with each app as `NOTICE`
 (`shared/NOTICE`).
+
+## Orbitron, Bangers and Teko (the themes' fonts)
+
+The themes' glyph atlases in `apps/cluster_layouts/` (`font_neon.wad`, `font_comic.wad`, `font_stadium.wad`,
+made by `tools/bake_font.py --themes`) are drawn from Orbitron (Copyright 2018 The Orbitron Project Authors,
+https://github.com/theleagueof/orbitron, Reserved Font Name "Orbitron"), Bangers (Copyright 2010 The Bangers
+Project Authors, https://github.com/googlefonts/bangers) and Teko (Copyright 2023 The Teko Project Authors,
+https://www.github.com/googlefonts/teko), each used under the SIL Open Font License 1.1, whose full texts are
+in `apps/cluster_layouts/NOTICE_FONTS`. The atlases are named by their use, not the faces' names.

@@ -60,6 +60,8 @@ function makeScene(opts) {
         live: () => (opts.live === undefined ? true : opts.live()),
         enabled: () => (opts.enabled === undefined ? true : opts.enabled()),
         timeFps: opts.timeFps,
+        font: () => byId(opts.layout || 'mario_night').font || 'bold',
+        stripY: () => (opts.strip === false ? null : 646),
     });
     engine._tick();   // layers exist only once shown
     return {
